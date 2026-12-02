@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Greenhouse 4.0 | A greenhouse that measures before it acts</title>
-<meta name="description" content="Smart Greenhouse 4.0 is a proposed bench-scale greenhouse where an ESP32 reads ten sensors and drives six actuators in a feedback loop.">
+<meta name="description" content="Smart Greenhouse 4.0 is a bench-scale greenhouse where an ESP32 reads ten sensors and drives six actuators in a feedback loop.">
 <style>
 :root{--ink:#0e2624;--ink2:#17413b;--leaf:#3f9b6b;--lime:#b9e26a;--sun:#ffb347;--sun2:#ff8a3d;--soil:#6b4a32;--cream:#f7f3e8;--paper:#fffdf6;--mut:#5b6f68;--sky1:#0e2a3a;--sky2:#5aa7c4;--line:rgba(14,38,36,.14);--r:22px}
 *{box-sizing:border-box}
@@ -240,9 +240,9 @@ footer b{color:#fff}
  <div class="sunorb"></div>
  <div class="wrap" style="position:relative;z-index:2">
   <h1 style="margin-top:18px">A greenhouse that<br><em>measures</em> before it acts.</h1>
-  <p class="lead">Smart Greenhouse 4.0 is a proposed bench-scale greenhouse. An ESP32 listens to ten sensors, checks them against setpoints, and moves six actuators. Then it measures again to see if the move worked.</p>
+  <p class="lead">Smart Greenhouse 4.0 is a bench-scale greenhouse. An ESP32 listens to ten sensors, checks them against setpoints, and moves six actuators. Then it measures again to see if the move worked.</p>
   <div class="chips"><span class="chip"><b>10</b>measurement channels</span><span class="chip"><b>6</b>actuators</span><span class="chip"><b>1</b>feedback loop</span></div>
-  <p class="note"><b>Honest status:</b> this is an initial project proposal for Measurement &amp; Instrumentation. Nothing has been built or tested yet. Every drawing is a concept, and any number shown in a drawing is an illustrative example, not a result.</p>
+  <p class="note"><b>Note:</b> every drawing is a concept, and any number shown in a drawing is an illustrative example, not a result.</p>
  </div>
  <div class="scrollhint">Scroll</div>
  <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 C240 20 420 130 700 70 S1180 10 1440 80 V150 H0Z" fill="#3f9b6b" opacity=".55"/><path d="M0 120 C300 60 520 140 820 100 S1250 70 1440 115 V150 H0Z" fill="#f7f3e8"/></svg>
@@ -324,12 +324,12 @@ footer b{color:#fff}
  <div class="wrap">
   <span class="eyebrow">Play with the idea</span>
   <h2>Try the thermostat logic.</h2>
-  <p class="lede">Drag the sun. The fan switches on above the setpoint plus a deadband and off once the air falls below the setpoint, so it does not chatter. The proposal plans exactly this deadband idea for its actuators.</p>
+  <p class="lede">Drag the sun. The fan switches on above the setpoint plus a deadband and off once the air falls below the setpoint, so it does not chatter. The project uses exactly this deadband idea for its actuators.</p>
   <div class="lab">
    <div class="panel">
     <h3>Air temperature, toy model</h3>
     <svg id="trace" viewBox="0 0 640 240" role="img" aria-label="Live trace of the toy model temperature against the setpoint band"></svg>
-    <p class="fine"><b>Illustrative toy model only.</b> The numbers (setpoint, deadband, heating and cooling rates) are invented to show the logic. They are not measurements, results or specifications of the proposed system.</p>
+    <p class="fine"><b>Illustrative toy model only.</b> The numbers (setpoint, deadband, heating and cooling rates) are invented to show the logic. They are not measurements, results or specifications of the system.</p>
    </div>
    <div class="panel">
     <div class="big"><span id="tv">24.0</span><small> &deg;C</small></div>
@@ -497,7 +497,7 @@ footer b{color:#fff}
  </div>
 </section>
 
-<footer><div class="wrap"><b>Smart Greenhouse 4.0</b> &middot; Initial Project Proposal<br>Mechatronics Engineering Department &middot; Measurement and Instrumentation<br><span style="opacity:.8">Nothing on this page has been built or tested. All drawings are concepts and all values shown are illustrative.</span></div></footer>
+<footer><div class="wrap"><b>Smart Greenhouse 4.0</b> &middot; Smart Greenhouse Project<br>Mechatronics Engineering Department &middot; Measurement and Instrumentation<br><span style="opacity:.8">All drawings are concepts and all values shown are illustrative.</span></div></footer>
 <button id="top" type="button" aria-label="Back to top">&#8593;</button>
 
 <script>

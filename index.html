@@ -3,805 +3,580 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Greenhouse 4.0 | Project Proposal</title>
-<script>document.documentElement.className += ' js';</script>
+<title>Smart Greenhouse 4.0 | A greenhouse that measures before it acts</title>
+<meta name="description" content="Smart Greenhouse 4.0 is a proposed bench-scale greenhouse where an ESP32 reads ten sensors and drives six actuators in a feedback loop.">
 <style>
-:root{
-  --pd:#1b3b22;--pl:#4e8752;--or:#d97724;--cream:#f4f1ea;--card:#ffffff;
-  --tx:#2c3e2d;--mu:#566a58;--bd:#d1dcd3;--sky:#e8f1ea;--water:#4a90a4;
+:root{--ink:#0e2624;--ink2:#17413b;--leaf:#3f9b6b;--lime:#b9e26a;--sun:#ffb347;--sun2:#ff8a3d;--soil:#6b4a32;--cream:#f7f3e8;--paper:#fffdf6;--mut:#5b6f68;--sky1:#0e2a3a;--sky2:#5aa7c4;--line:rgba(14,38,36,.14);--r:22px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;line-height:1.12;margin:0 0 .5em;letter-spacing:-.01em}
+h2{font-size:clamp(2rem,5vw,3.3rem)}
+h3{font-size:1.35rem}
+p{margin:0 0 1em}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.eyebrow{font:700 .78rem/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--leaf);margin-bottom:14px;display:block}
+.tag{display:inline-block;font:700 .72rem/1 system-ui;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:rgba(255,179,71,.18);color:#a65a0b;border:1px solid rgba(255,138,61,.45)}
+.tag.g{background:rgba(63,155,107,.14);color:#25704a;border-color:rgba(63,155,107,.5)}
+#prog{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--lime),var(--sun));z-index:100}
+header.nav{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;justify-content:space-between;align-items:center;padding:12px 22px;background:rgba(14,38,36,.72);backdrop-filter:blur(10px);color:#fff}
+header.nav b{font-family:Georgia,serif;font-size:1.05rem}
+header.nav nav{display:flex;gap:6px;flex-wrap:wrap}
+header.nav a{text-decoration:none;font-size:.86rem;padding:6px 10px;border-radius:99px;opacity:.8}
+header.nav a:hover,header.nav a.on{background:rgba(255,255,255,.14);opacity:1}
+/* HERO */
+.hero{position:relative;min-height:min(100vh,860px);color:#fff;display:flex;align-items:center;overflow:hidden;background:linear-gradient(180deg,#0b1d2e 0%,#1d4a63 45%,#e9a35e 100%);padding:110px 0 160px}
+.hero .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s infinite ease-in-out}
+@keyframes tw{50%{opacity:.15}}
+.hero h1{font-size:clamp(2.8rem,8vw,6rem);margin-bottom:.25em}
+.hero h1 em{font-style:italic;color:var(--lime)}
+.hero p.lead{font-size:clamp(1.1rem,2.3vw,1.45rem);max-width:640px;opacity:.95}
+.hero .chips{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0}
+.chip{padding:10px 16px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);font-weight:600;font-size:.95rem}
+.chip b{font-size:1.25rem;color:var(--lime);margin-right:4px}
+.hero .note{max-width:620px;font-size:.92rem;background:rgba(0,0,0,.28);border-left:4px solid var(--sun);padding:12px 16px;border-radius:8px}
+.hills{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:150px}
+.sunorb{position:absolute;right:9%;top:30%;width:min(26vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff3c4 0,#ffd27a 40%,rgba(255,179,71,0) 70%);animation:pulse 6s infinite ease-in-out}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.scrollhint{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;opacity:.8;animation:bob 2s infinite}
+@keyframes bob{50%{transform:translate(-50%,8px)}}
+section{padding:96px 0;position:relative}
+section.dark{background:var(--ink);color:#e9f3ee}
+section.dark .eyebrow{color:var(--lime)}
+.lede{font-size:1.2rem;max-width:720px;color:var(--mut)}
+section.dark .lede{color:#b5cbc2}
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+.nojs .rv{opacity:1;transform:none}
+/* WHY */
+.why{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.cmp{background:var(--paper);border-radius:var(--r);border:1px solid var(--line);overflow:hidden;box-shadow:0 20px 40px -28px rgba(14,38,36,.5)}
+.cmp .row{display:grid;grid-template-columns:90px 1fr 1fr;border-top:1px solid var(--line);font-size:.92rem}
+.cmp .row:first-child{border-top:0;background:var(--ink);color:#fff;font-weight:700}
+.cmp .row>div{padding:12px 14px}
+.cmp .row>div:nth-child(2){color:#8a5a3a;background:rgba(107,74,50,.05)}
+.cmp .row:first-child>div:nth-child(2){color:#ffd9b3;background:none}
+.cmp .row>div:nth-child(3){color:#1f6a46;font-weight:600}
+.cmp .row:first-child>div:nth-child(3){color:var(--lime)}
+.cmp .row>div:first-child{font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.cmp .row:first-child>div:first-child{color:#fff}
+.quote{font-family:Georgia,serif;font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.25;border-left:5px solid var(--sun);padding-left:20px;margin:0 0 24px}
+/* STORY */
+.story{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.stage{position:sticky;top:90px;border-radius:var(--r);overflow:hidden;background:#0c2230;box-shadow:0 30px 60px -30px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.12)}
+.stage svg{display:block;width:100%;height:auto}
+.beats{padding-bottom:30vh}
+.beat{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.35;transition:opacity .4s}
+.beat.on{opacity:1}
+.beat .n{font:700 .8rem system-ui;letter-spacing:.16em;color:var(--sun);text-transform:uppercase;margin-bottom:8px}
+.beat h3{font-size:clamp(1.7rem,3.4vw,2.4rem);color:#fff}
+.beat code,.eq{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(255,255,255,.1);padding:2px 8px;border-radius:6px;font-size:.95em;color:var(--lime)}
+/* stage states */
+#heat{opacity:0;transition:opacity .8s}
+#rays{transition:opacity .8s}
+#probe{opacity:.25;transition:opacity .5s}
+#cmpbox{opacity:0;transition:opacity .5s}
+#fanrot{transform-origin:742px 330px;transform-box:view-box}
+#vent{transform-origin:520px 130px;transition:transform 1.2s ease}
+#thermo{transition:height 1.6s ease,y 1.6s ease}
+.stage[data-s="1"] #heat,.stage[data-s="2"] #heat,.stage[data-s="3"] #heat{opacity:.9}
+.stage[data-s="2"] #probe,.stage[data-s="3"] #probe,.stage[data-s="4"] #probe{opacity:1}
+.stage[data-s="3"] #cmpbox{opacity:1}
+.stage[data-s="3"] #vent,.stage[data-s="4"] #vent{transform:rotate(-24deg)}
+.stage[data-s="3"] #fanrot{animation:spin .5s linear infinite}
+.stage[data-s="4"] #fanrot{animation:spin .9s linear infinite}
+.stage[data-s="4"] #heat{opacity:.25}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* LAB */
+.lab{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;margin-top:34px}
+.panel{background:#143b36;border:1px solid rgba(255,255,255,.12);border-radius:var(--r);padding:22px}
+.panel h3{color:#fff;font-size:1.1rem;margin-bottom:12px}
+.big{font:700 3.4rem/1 ui-monospace,Menlo,monospace;color:var(--lime)}
+.big small{font-size:1.2rem;color:#9fb9ae}
+.ctrl{margin:16px 0}
+.ctrl label{display:flex;justify-content:space-between;font-size:.9rem;color:#c9ddd3;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--sun)}
+.led{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.led span{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:.85rem;border:1px solid rgba(255,255,255,.12)}
+.led span.on{background:rgba(185,226,106,.2);border-color:var(--lime);color:var(--lime)}
+#trace{width:100%;height:auto;display:block;background:#0c2a27;border-radius:14px}
+.fine{font-size:.82rem;color:#9fb9ae;margin-top:10px}
+/* SENSORS */
+.zones{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 20px}
+.zbtn{border:1px solid var(--line);background:var(--paper);padding:10px 18px;border-radius:99px;font:600 .95rem system-ui;cursor:pointer;color:var(--ink)}
+.zbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.sc{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;position:relative;transition:transform .3s,opacity .3s,box-shadow .3s;cursor:pointer}
+.sc:hover{transform:translateY(-4px);box-shadow:0 18px 30px -22px rgba(14,38,36,.6)}
+.sc.dim{opacity:.22;transform:scale(.97)}
+.sc .no{position:absolute;top:14px;right:16px;font:700 2.2rem/1 Georgia,serif;color:rgba(14,38,36,.1)}
+.sc .z{font:700 .7rem system-ui;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.sc h3{font-size:1.15rem;margin-bottom:6px}
+.sc .unit{font:600 .85rem ui-monospace,monospace;color:#25704a;background:rgba(63,155,107,.12);padding:3px 8px;border-radius:6px;display:inline-block;margin:2px 4px 6px 0}
+.sc .more{max-height:0;overflow:hidden;transition:max-height .4s;font-size:.93rem;color:var(--mut)}
+.sc.open .more{max-height:140px}
+.sc p{font-size:.93rem;color:var(--mut);margin:.4em 0 0}
+.Z-air{color:#2a7fa8}.Z-plant{color:#2f8f4e}.Z-root{color:#8a5a3a}.Z-water{color:#1f6fa0}
+.watch{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.watch>div{background:var(--ink);color:#e6f1ec;border-radius:var(--r);padding:20px;font-size:.95rem}
+.watch b{color:var(--sun);display:block;margin-bottom:6px}
+/* ACT */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0}
+.ac{perspective:900px;height:190px;cursor:pointer}
+.ac .in2{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.ac.f .in2{transform:rotateY(180deg)}
+.ac .fa,.ac .fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);padding:20px;display:flex;flex-direction:column;justify-content:center}
+.ac .fa{background:#143b36;border:1px solid rgba(255,255,255,.12)}
+.ac .fb{background:var(--sun);color:var(--ink);transform:rotateY(180deg)}
+.ac .id{font:700 2rem Georgia,serif;color:var(--lime)}
+.ac .fb .id{color:var(--ink)}
+.ac h3{color:#fff;margin:0;font-size:1.15rem}
+.ac .fb h3{color:var(--ink)}
+.ac small{opacity:.8;font-size:.85rem;margin-top:6px}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.rule{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--r);padding:18px 20px}
+.rule .if{font:700 .72rem system-ui;letter-spacing:.14em;color:var(--sun);text-transform:uppercase}
+.rule p{margin:.35em 0 0}
+.lockbox{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.lock{border:2px dashed var(--sun);border-radius:var(--r);padding:18px 20px;background:rgba(255,179,71,.07)}
+.lock b{color:var(--sun)}
+.pid{margin-top:16px;background:#0c2a27;border-radius:var(--r);padding:18px 20px;border:1px solid rgba(255,255,255,.12)}
+.pid svg{width:100%;max-width:700px;height:auto;display:block;margin:10px 0}
+/* TRUST */
+.trust{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+.cbox{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.toggle{display:inline-flex;background:var(--cream);border-radius:99px;padding:4px;margin-bottom:12px;border:1px solid var(--line)}
+.toggle button{border:0;background:none;padding:8px 16px;border-radius:99px;font:600 .9rem system-ui;cursor:pointer;color:var(--ink)}
+.toggle button.on{background:var(--ink);color:#fff}
+#cal{width:100%;height:auto;display:block}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:30px 0}
+.stp{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative}
+.stp i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--leaf);color:#fff;font:700 .9rem system-ui;font-style:normal;margin-bottom:8px}
+.stp b{display:block;font-size:.95rem;line-height:1.25;margin-bottom:4px}
+.stp span{font-size:.82rem;color:var(--mut)}
+.words{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 30px}
+.words div{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:.88rem;color:var(--mut)}
+.words b{display:block;color:var(--ink);margin-bottom:3px;font-size:.95rem}
+details.m{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin:8px 0;overflow:hidden}
+details.m summary{padding:14px 18px;cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.m summary::after{content:"+";font-size:1.3rem;line-height:1;color:var(--leaf)}
+details.m[open] summary::after{content:"\2212"}
+details.m .bd{padding:0 18px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:.9rem;color:var(--mut)}
+details.m .bd b{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf);margin-bottom:2px}
+.stamp{display:inline-block;transform:rotate(-3deg);border:3px solid #b3541b;color:#b3541b;font:800 1rem Georgia,serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:8px;margin:10px 0 0}
+/* DASH */
+.dash{background:#071b19;border-radius:28px;padding:22px;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 80px -40px #000;margin-top:30px}
+.dtop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:.88rem;color:#9fc2b4;margin-bottom:16px}
+.dtop b{color:#fff}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#58e08a;margin-right:6px;animation:pulse2 1.6s infinite}
+@keyframes pulse2{50%{opacity:.3}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:#0f2f2b;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px}
+.tile small{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#8fb3a5}
+.tile .v{font:700 1.9rem/1.2 ui-monospace,Menlo,monospace;color:var(--lime)}
+.tile .v i{font-size:.9rem;font-style:normal;color:#9fc2b4;margin-left:4px}
+.tile em{font-size:.78rem;color:#8fb3a5;font-style:normal}
+.dgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:12px}
+.dlist{background:#0f2f2b;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;font-size:.88rem;color:#cfe3da}
+.dlist div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.dlist div:last-child{border:0}
+.dlist b{font-weight:600;color:#fff}
+.on_{color:var(--lime)}.off_{color:#778f86}
+.warn{color:var(--sun)}
+.path{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:24px;font-size:.95rem}
+.path span{background:var(--ink);color:#fff;padding:8px 14px;border-radius:99px}
+.path i{color:var(--leaf);font-style:normal;font-weight:700}
+/* NEXT */
+.seeds{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+.seed{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+.seed::before{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:rgba(185,226,106,.35)}
+.seed b{display:block;position:relative;margin-bottom:4px}
+.seed span{font-size:.88rem;color:var(--mut);position:relative}
+.outs{list-style:none;padding:0;margin:26px 0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.outs li{padding:14px 16px 14px 44px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;position:relative;font-size:.95rem}
+.outs li::before{content:"";position:absolute;left:16px;top:18px;width:14px;height:14px;border-radius:50% 0 50% 0;background:var(--lime);transform:rotate(45deg)}
+.outs b{color:#fff}
+footer{background:#071b19;color:#9fc2b4;padding:40px 0;text-align:center;font-size:.9rem}
+footer b{color:#fff}
+#top{position:fixed;right:16px;bottom:16px;width:46px;height:46px;border-radius:50%;border:0;background:var(--sun);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;z-index:95}
+#top.show{opacity:1;pointer-events:auto}
+@media (max-width:900px){
+ .why,.story,.lab,.trust,.lockbox,.dgrid{grid-template-columns:1fr}
+ .stage{position:relative;top:0}
+ .beats{padding-bottom:0}.beat{min-height:40vh}
+ .acts,.rules,.outs{grid-template-columns:1fr 1fr}
+ .steps{grid-template-columns:1fr 1fr}.words{grid-template-columns:1fr 1fr}
+ .tiles{grid-template-columns:1fr 1fr}.seeds{grid-template-columns:1fr 1fr}.watch{grid-template-columns:1fr}
+ details.m .bd{grid-template-columns:1fr}
+ header.nav nav a{padding:5px 8px;font-size:.78rem}
+ header.nav b{display:none}
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-padding-top:84px}
-@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--cream);color:var(--tx);line-height:1.6;overflow-x:hidden}
-a{color:var(--pl)}
-/* Header and navigation */
-header{position:fixed;top:0;left:0;width:100%;background:var(--pd);color:#fff;z-index:1000;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-.nav-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:.8rem 1.25rem;position:relative}
-.logo{font-weight:700;font-size:1.1rem;color:var(--cream);text-decoration:none}
-.menu-btn{display:none;background:transparent;border:1px solid rgba(244,241,234,.5);color:var(--cream);border-radius:8px;padding:.4rem .7rem;font-size:1rem;cursor:pointer}
-nav ul{display:flex;list-style:none;gap:1.1rem}
-nav a{color:var(--cream);text-decoration:none;font-size:.88rem;font-weight:500;white-space:nowrap;padding:.3rem 0;border-bottom:2px solid transparent;transition:color .25s,border-color .25s}
-nav a:hover{color:var(--or)}
-nav a.active{color:var(--or);border-bottom-color:var(--or)}
-/* Layout */
-main{max-width:1200px;margin:0 auto;padding:6rem 1.25rem 2rem}
-section{background:var(--card);border-radius:14px;padding:2.2rem;margin-bottom:2rem;box-shadow:0 4px 15px rgba(27,59,34,.05);border:1px solid var(--bd)}
-h1,h2,h3,h4{color:var(--pd);line-height:1.25}
-h1{font-size:2.6rem;margin-bottom:.8rem}
-h2{font-size:1.7rem;border-bottom:2px solid var(--bd);padding-bottom:.5rem;margin-bottom:1.1rem}
-
-h3{font-size:1.2rem;margin:1.5rem 0 .7rem;color:var(--pl)}
-h4{font-size:1rem;margin-bottom:.3rem}
-p,ul,ol{margin-bottom:1rem;color:var(--mu)}
-ul,ol{padding-left:1.4rem}
-li{margin-bottom:.4rem}
-strong{color:var(--tx)}
-.sub{font-size:.9rem}
-/* Reveal on scroll */
-.js .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}
-.js .reveal.in{opacity:1;transform:none}
-/* Badges, notes */
-.badge{display:inline-block;background:var(--or);color:#fff;padding:.3rem .9rem;border-radius:20px;font-size:.85rem;font-weight:700;margin-bottom:1rem;text-transform:uppercase;letter-spacing:.04em}
-.tag{display:inline-block;background:rgba(217,119,36,.14);color:#9a4f0f;border:1px solid rgba(217,119,36,.5);border-radius:6px;padding:.15rem .6rem;font-size:.78rem;font-weight:700;margin:.2rem 0 .6rem}
-.tag.green{background:rgba(78,135,82,.14);color:var(--pd);border-color:var(--pl)}
-.notice-box{background:rgba(217,119,36,.1);border-left:4px solid var(--or);padding:1rem;border-radius:4px;margin:1rem 0;font-size:.95rem;color:var(--tx)}
-.notice-box.dark{background:rgba(27,59,34,.06);border-left-color:var(--pd)}
-.chip{display:inline-block;background:var(--sky);border:1px solid var(--bd);border-radius:999px;padding:.1rem .65rem;font-size:.78rem;color:var(--pd);margin:0 .3rem .3rem 0;font-weight:600}
-/* Hero */
-.hero{background:linear-gradient(135deg,var(--pd),var(--pl));color:#fff;text-align:center;padding:3.5rem 1.5rem;border:none}
-.hero h1{color:#fff}
-.hero p{font-size:1.15rem;max-width:760px;margin:0 auto 1.2rem;color:#fff;opacity:.93}
-.hero .notice-box{background:rgba(255,255,255,.12);color:#fff;border-left-color:var(--or);text-align:left;max-width:800px;margin:1.2rem auto 0}
-.stats{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1rem}
-.stats span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:.3rem 1rem;font-size:.9rem}
-/* Grids and cards */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.1rem;margin-top:.8rem}
-.grid.sm{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-.card{background:var(--cream);padding:1.2rem;border-radius:10px;border:1px solid var(--bd)}
-.card p{margin-bottom:.4rem;font-size:.93rem}
-.card .big{font-size:1.5rem;font-weight:800;color:var(--or);margin-bottom:.2rem}
-.sensor{display:flex;gap:.9rem;align-items:flex-start}
-.ico{flex:0 0 52px;width:52px;height:52px;color:var(--pd);background:#fff;border:1px solid var(--bd);border-radius:12px;padding:6px}
-
-.zone{display:flex;align-items:center;gap:.6rem;margin-top:1.6rem}
-.zone span{width:14px;height:14px;border-radius:50%;display:inline-block}
-.zone h3{margin:0}
-/* Tables */
-.table-wrap{overflow-x:auto;margin:1rem 0;border:1px solid var(--bd);border-radius:10px}
-table{width:100%;border-collapse:collapse;font-size:.93rem;min-width:620px}
-th,td{border:1px solid var(--bd);padding:.7rem;text-align:left;vertical-align:top}
-th{background:var(--pd);color:#fff;font-weight:600}
-tr:nth-child(even) td{background:rgba(244,241,234,.6)}
-/* Figures */
-.fig{background:var(--cream);border:1px solid var(--bd);border-radius:10px;padding:1rem;margin:1.2rem 0;text-align:center}
-.fig svg{display:block;width:100%;height:auto;margin:0 auto}
-.fig figcaption{font-size:.85rem;color:var(--mu);margin-top:.6rem}
-.fig.narrow svg{max-width:640px}
-.fig.mid svg{max-width:760px}
-.fig.tiny svg{max-width:420px}
-svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.4rem 1.5rem;text-align:left;font-size:.9rem;color:var(--mu);margin-top:.8rem}
-.legend b{color:var(--pd)}
-.legend .a{color:#9a4f0f}
-/* Loop animation */
-.st rect{stroke:#d97724;stroke-width:6;stroke-opacity:0;animation:glow 6s infinite;animation-delay:var(--d)}
-@keyframes glow{0%{stroke-opacity:0}4%,16%{stroke-opacity:1}22%,100%{stroke-opacity:0}}
-.flow{stroke-dasharray:9 6;animation:fl .9s linear infinite}
-@keyframes fl{to{stroke-dashoffset:-15}}
-.sn circle{fill:#4e8752;stroke:#fff;stroke-width:2}
-.sn text{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central}
-.ab rect{fill:#d97724}
-.ab text{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central}
-/* Interface map */
-.imap{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:stretch;margin:1rem 0}
-.imap .col{display:flex;flex-direction:column;gap:.5rem}
-
-.imap .row{background:var(--cream);border:1px solid var(--bd);border-radius:8px;padding:.55rem .8rem;font-size:.88rem;color:var(--mu)}
-.imap .row b{color:var(--pd);display:block}
-.imap .core{background:var(--pd);color:#fff;border-radius:12px;padding:1rem;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-width:130px}
-.imap .core strong{color:#fff;font-size:1.3rem}
-.imap .core small{opacity:.85}
-.imap h4{margin-bottom:.5rem}
-/* Steps */
-.steps{display:flex;flex-wrap:wrap;gap:.8rem;margin:1rem 0;list-style:none;padding:0;counter-reset:s}
-.steps li{flex:1 1 170px;background:var(--cream);border:1px solid var(--bd);border-radius:10px;padding:1rem;position:relative;counter-increment:s;color:var(--mu);font-size:.92rem;margin:0}
-.steps li::before{content:counter(s);display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--or);color:#fff;font-weight:700;align-items:center;justify-content:center;margin-bottom:.4rem}
-.steps li strong{display:block;color:var(--pd)}
-/* Dashboard */
-.dash{background:#111812;color:#d1dcd3;padding:1.3rem;border-radius:12px;margin-top:1rem;border:1px solid #2a3d2d}
-.dash-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.6rem;border-bottom:1px solid #2a3d2d;padding-bottom:.8rem;margin-bottom:1rem}
-.dash-top b{color:#f4f1ea}
-.dash-top .samp{background:var(--or);color:#fff;padding:.2rem .7rem;border-radius:6px;font-size:.78rem;font-weight:700}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
-.tile{background:#1b3b22;border:1px solid var(--pl);border-radius:10px;padding:.8rem}
-.tile small{display:block;color:#aac3ad;font-size:.78rem}
-.tile .v{font-size:1.45rem;font-weight:800;color:#f0a35e;font-family:ui-monospace,Menlo,Consolas,monospace}
-.tile .v span{font-size:.8rem;color:#d1dcd3;font-weight:500}
-.dash-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem;margin-top:.8rem}
-.panel{background:#162119;border:1px solid #2a3d2d;border-radius:10px;padding:.9rem}
-.panel h4{color:#f4f1ea;font-size:.92rem;margin-bottom:.6rem}
-.panel ul{list-style:none;padding:0;margin:0;color:#d1dcd3;font-size:.85rem}
-.panel li{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px dashed #2a3d2d;padding:.25rem 0;margin:0}
-.panel li em{font-style:normal;color:#aac3ad}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#6fbf73;margin-right:.4rem}
-.dot.o{background:var(--or)}
-.btn-off{background:#2a3d2d;color:#aac3ad;border:1px dashed #4e8752;border-radius:6px;padding:.35rem .8rem;font-size:.8rem;margin-top:.7rem;cursor:not-allowed}
-.pipe{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:1rem 0;font-size:.88rem}
-.pipe span.n{background:var(--pd);color:#fff;border-radius:8px;padding:.3rem .7rem}
-
-.pipe span.ar{color:var(--or);font-weight:700}
-footer{max-width:1200px;margin:1rem auto 0;text-align:center;padding:2rem 1.25rem;color:var(--mu);font-size:.9rem;border-top:1px solid var(--bd)}
-footer strong{color:var(--pd)}
-/* Responsive */
-@media (max-width:980px){
-  .menu-btn{display:block}
-  nav{position:absolute;top:100%;left:0;right:0;background:var(--pd);max-height:0;overflow:hidden;transition:max-height .35s ease}
-  header.open nav{max-height:520px;border-top:1px solid rgba(255,255,255,.15)}
-  nav ul{flex-direction:column;gap:0;padding:.5rem 1.25rem 1rem}
-  nav a{display:block;padding:.65rem 0;font-size:1rem}
-  nav a.active{border-bottom-color:transparent}
-}
-@media (max-width:700px){
-  main{padding:5.2rem .8rem 1rem}
-  section{padding:1.3rem 1rem}
-  h1{font-size:2rem}
-  h2{font-size:1.4rem}
-  .tiles{grid-template-columns:repeat(2,1fr)}
-  .imap{grid-template-columns:1fr}
-  .imap .core{min-height:90px}
-  .tile .v{font-size:1.2rem}
+@media (max-width:560px){
+ section{padding:70px 0}
+ .acts,.rules,.outs,.seeds,.steps,.words{grid-template-columns:1fr}
+ .cmp .row{grid-template-columns:70px 1fr 1fr;font-size:.82rem}
+ .big{font-size:2.6rem}
 }
 @media (prefers-reduced-motion:reduce){
-  *{animation:none !important;transition:none !important}
-  .js .reveal{opacity:1;transform:none}
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .rv{opacity:1;transform:none}
 }
 </style>
 </head>
-<body>
-
-<!-- Shared SVG symbols and markers (hidden but usable) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-
-<defs>
-  <marker id="arrG" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><polygon points="0 1,13 7,0 13" fill="#4e8752"/></marker>
-  <marker id="arrO" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><polygon points="0 1,13 7,0 13" fill="#d97724"/></marker>
-  <marker id="arrD" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><polygon points="0 1,13 7,0 13" fill="#1b3b22"/></marker>
-  <symbol id="i1" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 28V10a5 5 0 0 1 10 0v18a8 8 0 1 1-10 0z"/><path d="M17 18v14"/><path d="M35 12c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/></g></symbol>
-  <symbol id="i2" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 38a8 8 0 0 1 0-16 11 11 0 0 1 21-3 9 9 0 0 1 1 19z"/></g><text x="24" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">CO2</text></symbol>
-  <symbol id="i3" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="24" cy="24" r="7"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4"/></g></symbol>
-  <symbol id="i4" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5c5 7 9 11 9 16a9 9 0 0 1-18 0c0-5 4-9 9-16z"/><path d="M6 36h36M11 42h26"/></g></symbol>
-  <symbol id="i5" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 24V9a4 4 0 0 1 8 0v15a7 7 0 1 1-8 0z"/><path d="M22 16v12"/><path d="M32 18h10M32 25h8M6 40h36"/></g></symbol>
-  <symbol id="i6" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 6h10M21 6v13L10 39a3 3 0 0 0 3 4h22a3 3 0 0 0 3-4L27 19V6"/></g><text x="24" y="38" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">pH</text></symbol>
-  <symbol id="i7" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M27 5L12 27h10l-3 16 17-24H26z"/></g></symbol>
-  <symbol id="i8" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 38C10 20 22 10 40 10c0 18-10 30-26 30"/><path d="M10 42L28 22"/><path d="M4 8l6 4M4 16l6 0"/></g></symbol>
-  <symbol id="i9" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8h24v34H12z"/><path d="M12 24c4-3 8 3 12 0s8 3 12 0"/><path d="M42 12v14M39 16l3-4 3 4"/></g></symbol>
-  <symbol id="i10" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24h10M34 24h10"/><rect x="14" y="13" width="20" height="22" rx="4"/><path d="M24 17v14M17 24h14"/><path d="M20 8l4-3 4 3"/></g></symbol>
-  <g id="plant"><path d="M0 0V-52" stroke="#3d7a41" stroke-width="3" fill="none"/><ellipse cx="-12" cy="-40" rx="12" ry="6" fill="#4e8752"/><ellipse cx="12" cy="-27" rx="12" ry="6" fill="#4e8752"/><ellipse cx="0" cy="-54" rx="6" ry="9" fill="#5fa164"/></g>
-</defs>
-</svg>
-
-<header id="top">
-  <div class="nav-container">
-    <a class="logo" href="#hero">Smart Greenhouse 4.0</a>
-    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav" aria-label="Toggle menu">&#9776; Menu</button>
-    <nav id="mainNav" aria-label="Sections">
-      <ul>
-        <li><a href="#hero">Home</a></li>
-        <li><a href="#concept">Concept</a></li>
-        <li><a href="#architecture">Architecture</a></li>
-        <li><a href="#sensors">Sensors</a></li>
-        <li><a href="#actuators">Actuators</a></li>
-        <li><a href="#calibration">Calibration</a></li>
-        <li><a href="#dashboard">Dashboard</a></li>
-        <li><a href="#future">Future</a></li>
-
-        <li><a href="#conclusion">Conclusion</a></li>
-      </ul>
-    </nav>
-  </div>
+<body class="nojs">
+<div id="prog"></div>
+<header class="nav">
+ <b>Smart Greenhouse 4.0</b>
+ <nav id="nav">
+  <a href="#top0">Start</a><a href="#why">Why</a><a href="#story">The loop</a><a href="#lab">Try it</a><a href="#sense">Sense</a><a href="#act">Act</a><a href="#trust">Trust</a><a href="#dash">Dashboard</a><a href="#next">Next</a>
+ </nav>
 </header>
 
-<main>
+<div class="hero" id="top0">
+ <div class="stars" id="stars"></div>
+ <div class="sunorb"></div>
+ <div class="wrap" style="position:relative;z-index:2">
+  <span class="tag">Proposal stage</span>
+  <h1 style="margin-top:18px">A greenhouse that<br><em>measures</em> before it acts.</h1>
+  <p class="lead">Smart Greenhouse 4.0 is a proposed bench-scale greenhouse. An ESP32 listens to ten sensors, checks them against setpoints, and moves six actuators. Then it measures again to see if the move worked.</p>
+  <div class="chips"><span class="chip"><b>10</b>measurement channels</span><span class="chip"><b>6</b>actuators</span><span class="chip"><b>1</b>feedback loop</span></div>
+  <p class="note"><b>Honest status:</b> this is an initial project proposal for Measurement &amp; Instrumentation. Nothing has been built or tested yet. Every drawing is a concept, and any number shown in a drawing is an illustrative example, not a result.</p>
+ </div>
+ <div class="scrollhint">Scroll</div>
+ <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 C240 20 420 130 700 70 S1180 10 1440 80 V150 H0Z" fill="#3f9b6b" opacity=".55"/><path d="M0 120 C300 60 520 140 820 100 S1250 70 1440 115 V150 H0Z" fill="#f7f3e8"/></svg>
+</div>
 
-<!-- 1) Hero -->
-<section id="hero" class="hero reveal">
-  <span class="badge">Proposal stage</span>
-  <h1>Smart Greenhouse 4.0</h1>
-  <p>An Initial Project Proposal for Measurement &amp; Instrumentation, Mechatronics Engineering Department.</p>
-  <div class="stats">
-    <span>10 measurement channels</span>
-    <span>6 actuators</span>
-    <span>6 objectives</span>
-    <span>Measure &rarr; Decide &rarr; Act</span>
+<section id="why">
+ <div class="wrap why">
+  <div class="rv">
+   <span class="eyebrow">Why a greenhouse</span>
+   <p class="quote">A controller can only act on what it measures.</p>
+   <p class="lede">Plants respond to air temperature, humidity, light, CO&#8322; and the conditions around their roots. A biased humidity reading triggers misting nobody needs. A drifting soil probe over- or under-waters the crop. So this project treats the measurement system itself as the subject: its accuracy, calibration, repeatability, response and error.</p>
+   <p><span class="tag g">Six objectives</span></p>
+   <p style="font-size:.95rem;color:var(--mut)">Monitor continuously &middot; measure accurately &middot; control automatically &middot; integrate different sensor types &middot; evaluate performance &middot; demonstrate closed-loop control on a real process.</p>
   </div>
-  <div class="notice-box">
-    <strong style="color:#fff">Note:</strong> This is strictly an initial proposal. Nothing has been built or tested yet. All drawings are concept drawings, and any numbers shown inside a drawing are illustrative examples, not experimental results.
+  <div class="cmp rv">
+   <div class="row"><div></div><div>Conventional</div><div>Smart Greenhouse 4.0</div></div>
+   <div class="row"><div>Watching</div><div>Manual, occasional readings</div><div>Continuous sampling of 10 channels</div></div>
+   <div class="row"><div>Deciding</div><div>Experience and fixed schedules</div><div>Live data against setpoints</div></div>
+   <div class="row"><div>Water</div><div>By hand or on a timer</div><div>Triggered by soil moisture, verified by flow</div></div>
+   <div class="row"><div>Climate</div><div>Vents opened by hand</div><div>Fan, vent and mist in a feedback loop</div></div>
+   <div class="row"><div>Memory</div><div>Paper notes, if any</div><div>Time-stamped digital log</div></div>
+   <div class="row"><div>Faults</div><div>Noticed late, after crop damage</div><div>Alarms for out-of-range or implausible readings</div></div>
   </div>
+ </div>
 </section>
 
-<!-- 2) Concept and objectives -->
-<section id="concept" class="reveal">
-  <h2>2. Concept and Objectives</h2>
-  <p>The system is a closed environment in which sensors measure continuously and a controller adjusts the environment automatically. The core loop is <strong>Measure &rarr; Decide &rarr; Act</strong>, repeated every measurement cycle.</p>
-  <p>The proposed prototype is a scaled-down model. An ESP32 reads 10 measurement channels, converts them to engineering units, and drives 6 actuators to keep the environment close to the required setpoints.</p>
-
-  <h3>Six Main Objectives</h3>
-  <div class="grid sm">
-
-    <div class="card"><div class="big">O1</div><h4>Continuous monitoring</h4><p>Uninterrupted tracking of climate and soil parameters.</p></div>
-    <div class="card"><div class="big">O2</div><h4>Accurate measurement</h4><p>A dedicated sensor for each variable, together with calibration.</p></div>
-    <div class="card"><div class="big">O3</div><h4>Automatic control</h4><p>Regulation of temperature, humidity, irrigation and lighting.</p></div>
-    <div class="card"><div class="big">O4</div><h4>Sensor integration</h4><p>I2C, UART, 1-Wire, ANALOG and PULSE interfaces together.</p></div>
-    <div class="card"><div class="big">O5</div><h4>Performance evaluation</h4><p>Error, repeatability, accuracy, response time and drift.</p></div>
-    <div class="card"><div class="big">O6</div><h4>Closed-loop demonstration</h4><p>A practical demonstration of feedback-based mechatronic control.</p></div>
-  </div>
-
-  <h3>Traditional vs. Proposed Greenhouse</h3>
-  <div class="table-wrap">
-    <table>
-      <tr><th>Feature</th><th>Traditional greenhouse</th><th>Smart Greenhouse 4.0 (proposed)</th></tr>
-      <tr><td>Monitoring</td><td>Manual and intermittent</td><td>Continuous sampling of 10 channels</td></tr>
-      <tr><td>Decisions</td><td>Experience and fixed schedules</td><td>Live data compared with setpoints</td></tr>
-      <tr><td>Irrigation</td><td>Manual or timer-based</td><td>Driven by soil moisture, verified with the flow sensor</td></tr>
-      <tr><td>Climate</td><td>Windows opened by hand</td><td>Fan, vent and mist in a feedback loop</td></tr>
-      <tr><td>Records</td><td>Paper logs</td><td>Digital time-stamped log</td></tr>
-      <tr><td>Faults</td><td>Detected late</td><td>Alarms for out-of-range or illogical readings</td></tr>
-    </table>
-  </div>
-</section>
-
-<!-- 3) Architecture -->
-<section id="architecture" class="reveal">
-  <h2>3. System Architecture</h2>
-  <p>The architecture has 6 stages: <strong>Environmental sensors &rarr; ESP32 data acquisition &rarr; Signal processing and calibration &rarr; Decision-making and control (threshold and PID) &rarr; Actuators &rarr; Greenhouse environment</strong>. The feedback path returns the new measurement to the sensors.</p>
-
-  <figure class="fig narrow">
-    <span class="tag green">Concept drawing</span>
-    <svg viewBox="0 0 560 560" role="img" aria-labelledby="loopT loopD">
-      <title id="loopT">Measure, decide, act loop</title>
-      <desc id="loopD">Six stages in a clockwise loop: environmental sensors, ESP32 data acquisition, signal processing and calibration, decision-making and control, actuators, greenhouse environment, with a feedback arrow from the environment back to the sensors and a disturbances note.</desc>
-
-      <!-- arrows -->
-      <path class="flow" d="M200 98H358" stroke="#4e8752" stroke-width="3.5" fill="none" marker-end="url(#arrG)"/>
-      <path class="flow" d="M455 146V238" stroke="#4e8752" stroke-width="3.5" fill="none" marker-end="url(#arrG)"/>
-      <path class="flow" d="M455 336V428" stroke="#4e8752" stroke-width="3.5" fill="none" marker-end="url(#arrG)"/>
-      <path class="flow" d="M360 478H202" stroke="#4e8752" stroke-width="3.5" fill="none" marker-end="url(#arrG)"/>
-      <path class="flow" d="M105 430V338" stroke="#4e8752" stroke-width="3.5" fill="none" marker-end="url(#arrG)"/>
-      <path class="flow" d="M105 240V148" stroke="#d97724" stroke-width="3.5" fill="none" marker-end="url(#arrO)"/>
-      <text x="120" y="196" font-size="13" font-weight="700" fill="#b4600f">Feedback: new measurement</text>
-      <!-- disturbances -->
-      <rect x="222" y="256" width="128" height="66" rx="8" fill="#fff6ec" stroke="#d97724" stroke-width="2" stroke-dasharray="5 4"/>
-      <text x="286" y="276" font-size="12.5" font-weight="700" fill="#9a4f0f" text-anchor="middle">Disturbances:</text>
-      <text x="286" y="293" font-size="12" fill="#9a4f0f" text-anchor="middle">sun, outside air,</text>
-      <text x="286" y="309" font-size="12" fill="#9a4f0f" text-anchor="middle">plant transpiration</text>
-      <path d="M222 289H204" stroke="#d97724" stroke-width="2.5" fill="none" marker-end="url(#arrO)"/>
-      <!-- stages -->
-      <g class="st" style="--d:0s"><rect x="10" y="50" width="190" height="96" rx="12" fill="#1b3b22"/>
-        <text x="105" y="80" font-size="16" font-weight="700" fill="#f4f1ea" text-anchor="middle">1 Environmental</text>
-        <text x="105" y="101" font-size="16" font-weight="700" fill="#f4f1ea" text-anchor="middle">sensors</text>
-        <text x="105" y="126" font-size="12" fill="#b9d3bc" text-anchor="middle">10 channels</text></g>
-      <g class="st" style="--d:1s"><rect x="360" y="50" width="190" height="96" rx="12" fill="#1b3b22"/>
-        <text x="455" y="80" font-size="16" font-weight="700" fill="#f4f1ea" text-anchor="middle">2 ESP32 data</text>
-        <text x="455" y="101" font-size="16" font-weight="700" fill="#f4f1ea" text-anchor="middle">acquisition</text>
-        <text x="455" y="126" font-size="12" fill="#b9d3bc" text-anchor="middle">reads all channels</text></g>
-      <g class="st" style="--d:2s"><rect x="360" y="240" width="190" height="96" rx="12" fill="#1b3b22"/>
-        <text x="455" y="270" font-size="16" font-weight="700" fill="#f4f1ea" text-anchor="middle">3 Signal processing</text>
-        <text x="455" y="291" font-size="16" font-weight="700" fill="#f4f1ea" text-anchor="middle">and calibration</text>
-        <text x="455" y="316" font-size="12" fill="#b9d3bc" text-anchor="middle">engineering units</text></g>
-      <g class="st" style="--d:3s"><rect x="360" y="430" width="190" height="96" rx="12" fill="#1b3b22"/>
-        <text x="455" y="460" font-size="16" font-weight="700" fill="#f4f1ea" text-anchor="middle">4 Decision-making</text>
-        <text x="455" y="481" font-size="16" font-weight="700" fill="#f4f1ea" text-anchor="middle">and control</text>
-        <text x="455" y="506" font-size="12" fill="#b9d3bc" text-anchor="middle">threshold and PID</text></g>
-      <g class="st" style="--d:4s"><rect x="10" y="430" width="190" height="96" rx="12" fill="#4e8752"/>
-
-        <text x="105" y="470" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">5 Actuators</text>
-        <text x="105" y="496" font-size="12" fill="#eef6ef" text-anchor="middle">6 actuators</text></g>
-      <g class="st" style="--d:5s"><rect x="10" y="240" width="190" height="96" rx="12" fill="#4e8752"/>
-        <text x="105" y="280" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">6 Greenhouse</text>
-        <text x="105" y="301" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">environment</text></g>
-      <text x="280" y="548" font-size="13" fill="#566a58" text-anchor="middle">Repeats every measurement cycle</text>
+<section id="story" class="dark" style="padding-bottom:40px">
+ <div class="wrap">
+  <span class="eyebrow">The loop, in one afternoon</span>
+  <h2>Measure. Compare. Act. Verify.</h2>
+  <p class="lede">Scroll through the four beats. The drawing on the left follows along. (A concept drawing, not to scale.)</p>
+  <div class="story" style="margin-top:34px">
+   <div class="stage" id="stage" data-s="0">
+    <svg viewBox="0 0 800 560" role="img" aria-label="Concept drawing of the greenhouse reacting to heat: sensor reads, controller compares, fan and vent act, temperature falls">
+     <defs>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173b52"/><stop offset="1" stop-color="#4d8aa6"/></linearGradient>
+      <linearGradient id="hz" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a3d" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></linearGradient>
+     </defs>
+     <rect width="800" height="560" fill="url(#sk)"/>
+     <g id="rays"><circle cx="110" cy="90" r="46" fill="#ffd27a"/><circle cx="110" cy="90" r="70" fill="#ffd27a" opacity=".25"/>
+      <g stroke="#ffd27a" stroke-width="5" stroke-linecap="round"><path d="M110 12v-0M40 90H20M200 90h20M60 40l-14-14M160 40l14-14"/></g></g>
+     <path d="M150 140 L420 150" stroke="#ffd27a" stroke-width="3" stroke-dasharray="6 8" opacity=".6"/>
+     <rect x="0" y="470" width="800" height="90" fill="#6b4a32"/><rect x="0" y="470" width="800" height="12" fill="#3f9b6b"/>
+     <!-- house -->
+     <path d="M200 470V230L520 110L840 230V470Z" transform="translate(-70 0) scale(.95 1)" fill="rgba(255,255,255,.08)" stroke="#e9f3ee" stroke-width="4" stroke-linejoin="round"/>
+     <rect id="heat" x="150" y="230" width="570" height="240" fill="url(#hz)"/>
+     <!-- vent -->
+     <g id="vent"><line x1="520" y1="130" x2="640" y2="172" stroke="#ffb347" stroke-width="9" stroke-linecap="round"/></g>
+     <circle cx="520" cy="130" r="7" fill="#fff"/>
+     <!-- plants -->
+     <g fill="#58b36f"><path d="M250 470c-4-40 6-70 20-84-2 40-8 60-20 84z"/><path d="M250 470c6-28 24-46 44-52-8 28-22 44-44 52z"/>
+      <path d="M340 470c-4-40 6-70 20-84-2 40-8 60-20 84z"/><path d="M340 470c6-28 24-46 44-52-8 28-22 44-44 52z"/>
+      <path d="M430 470c-4-40 6-70 20-84-2 40-8 60-20 84z"/><path d="M430 470c6-28 24-46 44-52-8 28-22 44-44 52z"/></g>
+     <!-- probe -->
+     <g id="probe"><rect x="470" y="150" width="10" height="50" rx="4" fill="#e9f3ee"/><circle cx="475" cy="215" r="22" fill="none" stroke="#b9e26a" stroke-width="3"><animate attributeName="r" values="14;30;14" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2s" repeatCount="indefinite"/></circle>
+      <text x="500" y="195" fill="#b9e26a" font-size="18" font-family="ui-monospace,monospace">SHT3x</text></g>
+     <!-- ESP32 -->
+     <g id="esp"><rect x="240" y="170" width="120" height="64" rx="10" fill="#0e2624" stroke="#b9e26a" stroke-width="3"/><text x="300" y="208" text-anchor="middle" fill="#fff" font-size="22" font-weight="700" font-family="system-ui">ESP32</text></g>
+     <g id="cmpbox"><rect x="236" y="244" width="190" height="52" rx="10" fill="#ffb347"/><text x="331" y="276" text-anchor="middle" fill="#0e2624" font-size="20" font-weight="700" font-family="ui-monospace,monospace">e = Tmeas &#8722; Tset &gt; 0</text></g>
+     <!-- fan -->
+     <circle cx="742" cy="330" r="46" fill="#0e2624" stroke="#e9f3ee" stroke-width="4"/>
+     <g id="fanrot"><g fill="#b9e26a"><path d="M742 330 l-6 -40 a40 40 0 0 1 12 0z"/><path d="M742 330 l40 6 a40 40 0 0 1 0 12z" transform="rotate(0)"/><path d="M742 330 l6 40 a40 40 0 0 1 -12 0z"/><path d="M742 330 l-40 -6 a40 40 0 0 1 0 -12z"/></g></g>
+     <circle cx="742" cy="330" r="7" fill="#fff"/>
+     <text x="742" y="400" text-anchor="middle" fill="#e9f3ee" font-size="16" font-family="system-ui">Exhaust fan</text>
+     <text x="560" y="96" fill="#ffd27a" font-size="16" font-family="system-ui">Roof vent</text>
     </svg>
-    <figcaption>Animated concept of the measure-decide-act loop. The highlight steps through the 6 stages in order.</figcaption>
-  </figure>
-
-  <div class="notice-box">
-    <strong>Example event:</strong> The sun heats the air above the setpoint. The SHT3x reading is filtered and corrected. The error <em>e = T<sub>meas</sub> &minus; T<sub>set</sub></em> is positive. The fan speed (PWM) increases and the roof vent opens. Subsequent readings confirm that the temperature is falling.
+   </div>
+   <div class="beats" id="beats">
+    <div class="beat" data-s="1"><div class="n">01 &middot; Event</div><h3>The sun heats the air above the setpoint.</h3><p>Something in the world changes. The greenhouse is the process, and the sun is a disturbance: so are outside air and plant transpiration.</p></div>
+    <div class="beat" data-s="2"><div class="n">02 &middot; Measure</div><h3>The air sensor reads it.</h3><p>The SHT3x temperature and humidity sensor sits in a shield. Its reading is filtered and corrected by the calibration, so the controller trusts a clean number, not raw counts.</p></div>
+    <div class="beat" data-s="3"><div class="n">03 &middot; Compare</div><h3>The error turns positive.</h3><p>The ESP32 computes <code>e = Tmeas &#8722; Tset</code>. It is positive, so the air is warmer than wanted. The fan starts and the vent begins to open.</p></div>
+    <div class="beat" data-s="4"><div class="n">04 &middot; Act &amp; verify</div><h3>Fan speed rises. The vent opens. Then it measures again.</h3><p>Fan speed comes from a PWM signal and the vent from a servo. The next readings confirm the temperature is falling, and the loop repeats every sampling cycle. That last step is what makes it feedback.</p></div>
+   </div>
   </div>
-
-  <h3>Greenhouse Cross-Section with Sensor and Actuator Positions</h3>
-  <figure class="fig mid">
-    <span class="tag">Concept drawing, not to scale</span>
-    <svg viewBox="0 0 760 430" role="img" aria-labelledby="ghT ghD">
-      <title id="ghT">Gable greenhouse cross-section</title>
-      <desc id="ghD">Cross-section of a gable greenhouse showing sensors 1 to 10 and actuators A1 to A6, the water tank and the ESP32 box.</desc>
-      <rect x="0" y="0" width="760" height="430" fill="#eef5ef"/>
-      <rect x="0" y="335" width="760" height="95" fill="#cdbd9d"/>
-      <text x="20" y="28" font-size="15" font-weight="700" fill="#1b3b22">Gable greenhouse, cross-section</text>
-      <!-- house -->
-      <polygon points="80,335 80,200 380,70 680,200 680,335" fill="#ffffff" fill-opacity=".6" stroke="#1b3b22" stroke-width="5" stroke-linejoin="round"/>
-      <!-- bed and plants -->
-      <rect x="300" y="305" width="260" height="36" rx="4" fill="#7a5a3a"/>
-      <use href="#plant" x="340" y="305"/><use href="#plant" x="390" y="305"/><use href="#plant" x="440" y="305"/><use href="#plant" x="490" y="305"/><use href="#plant" x="535" y="305"/>
-      <!-- mist line A6 -->
-      <line x1="225" y1="175" x2="575" y2="175" stroke="#4a90a4" stroke-width="4"/>
-      <g fill="#4a90a4"><circle cx="260" cy="175" r="4"/><circle cx="320" cy="175" r="4"/><circle cx="380" cy="175" r="4"/><circle cx="440" cy="175" r="4"/><circle cx="500" cy="175" r="4"/><circle cx="555" cy="175" r="4"/></g>
-      <g stroke="#7fb3c4" stroke-width="2" stroke-dasharray="3 4"><path d="M260 182v14M320 182v14M380 182v14M440 182v14M500 182v14M555 182v14"/></g>
-
-      <g class="ab" transform="translate(592,197)"><rect x="-15" y="-10" width="30" height="20" rx="6"/><text>A6</text></g>
-      <!-- grow light A5 -->
-      <line x1="380" y1="72" x2="380" y2="110" stroke="#1b3b22" stroke-width="3"/>
-      <rect x="345" y="110" width="70" height="13" rx="4" fill="#d97724"/>
-      <g stroke="#e8b44a" stroke-width="2.5" stroke-dasharray="4 4"><path d="M355 128l-8 22M380 128v26M405 128l8 22"/></g>
-      <g class="ab" transform="translate(448,124)"><rect x="-15" y="-10" width="30" height="20" rx="6"/><text>A5</text></g>
-      <!-- roof vent A2 -->
-      <circle cx="445" cy="98" r="6" fill="#d97724"/>
-      <line x1="445" y1="98" x2="503" y2="80" stroke="#d97724" stroke-width="6" stroke-linecap="round"/>
-      <g class="ab" transform="translate(532,66)"><rect x="-15" y="-10" width="30" height="20" rx="6"/><text>A2</text></g>
-      <!-- fan A1 -->
-      <circle cx="680" cy="262" r="21" fill="#ffffff" stroke="#1b3b22" stroke-width="3"/>
-      <path d="M680 245v34M663 262h34M668 250l24 24M692 250l-24 24" stroke="#1b3b22" stroke-width="2.5"/>
-      <path d="M706 262h30" stroke="#d97724" stroke-width="3" fill="none" marker-end="url(#arrO)"/>
-      <g class="ab" transform="translate(722,238)"><rect x="-15" y="-10" width="30" height="20" rx="6"/><text>A1</text></g>
-      <!-- ESP32 box -->
-      <rect x="95" y="208" width="74" height="38" rx="6" fill="#1b3b22"/>
-      <text x="132" y="231" font-size="13" font-weight="700" fill="#f4f1ea" text-anchor="middle">ESP32</text>
-      <!-- water tank -->
-      <text x="129" y="274" font-size="12" font-weight="700" fill="#1b3b22" text-anchor="middle">Water tank</text>
-      <rect x="92" y="282" width="74" height="53" rx="4" fill="#dbeaf0" stroke="#1b3b22" stroke-width="2.5"/>
-      <rect x="94" y="300" width="70" height="33" fill="#8fc1d4"/>
-      <!-- pipe, pump A3, valve A4 -->
-      <line x1="166" y1="320" x2="300" y2="320" stroke="#4a90a4" stroke-width="5"/>
-      <circle cx="192" cy="320" r="13" fill="#ffffff" stroke="#d97724" stroke-width="3"/>
-      <path d="M256 312L280 328L280 312L256 328Z" fill="#ffffff" stroke="#d97724" stroke-width="2.5" stroke-linejoin="round"/>
-      <g class="ab" transform="translate(192,296)"><rect x="-15" y="-10" width="30" height="20" rx="6"/><text>A3</text></g>
-      <g class="ab" transform="translate(268,296)"><rect x="-15" y="-10" width="30" height="20" rx="6"/><text>A4</text></g>
-      <!-- IR beam to leaf -->
-      <path d="M590 254L547 272" stroke="#4e8752" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
-      <!-- sensors -->
-      <g class="sn" transform="translate(330,205)"><circle r="11"/><text>1</text></g>
-
-      <g class="sn" transform="translate(430,205)"><circle r="11"/><text>2</text></g>
-      <g class="sn" transform="translate(380,232)"><circle r="11"/><text>3</text></g>
-      <g class="sn" transform="translate(325,323)"><circle r="11"/><text>4</text></g>
-      <g class="sn" transform="translate(380,323)"><circle r="11"/><text>5</text></g>
-      <g class="sn" transform="translate(435,323)"><circle r="11"/><text>6</text></g>
-      <g class="sn" transform="translate(490,323)"><circle r="11"/><text>7</text></g>
-      <g class="sn" transform="translate(600,250)"><circle r="11"/><text>8</text></g>
-      <g class="sn" transform="translate(129,314)"><circle r="11"/><text>9</text></g>
-      <g class="sn" transform="translate(232,320)"><circle r="11"/><text>10</text></g>
-      <text x="20" y="415" font-size="14" font-style="italic" fill="#1b3b22">Concept drawing, not to scale</text>
-    </svg>
-    <div class="legend">
-      <div><b>Sensors</b></div><div></div>
-      <div><b>1</b> SHT31 / SHT35 (air temperature and RH)</div>
-      <div><b>2</b> NDIR CO2 sensor</div>
-      <div><b>3</b> PAR sensor</div>
-      <div><b>4</b> Capacitive soil moisture</div>
-      <div><b>5</b> Soil temperature (waterproof)</div>
-      <div><b>6</b> Soil pH (glass electrode)</div>
-      <div><b>7</b> Soil EC</div>
-      <div><b>8</b> IR leaf temperature</div>
-      <div><b>9</b> Tank water level</div>
-      <div><b>10</b> Hall-effect flow meter</div>
-      <div class="a"><b>Actuators</b></div><div></div>
-      <div class="a"><b>A1</b> DC exhaust fan</div>
-      <div class="a"><b>A2</b> Roof vent servo</div>
-      <div class="a"><b>A3</b> Water pump</div>
-      <div class="a"><b>A4</b> Solenoid valve</div>
-      <div class="a"><b>A5</b> Grow LED light</div>
-      <div class="a"><b>A6</b> Mist line</div>
-    </div>
-    <figcaption>Positions are a concept only and will be decided during design.</figcaption>
-
-  </figure>
+ </div>
 </section>
 
-<!-- 4) Sensors -->
-<section id="sensors" class="reveal">
-  <h2>4. The Ten Sensors</h2>
-  <p>The prototype integrates 10 sensing channels, grouped here by the zone they measure.</p>
-
-  <div class="zone"><span style="background:#4a90a4"></span><h3>Air zone</h3></div>
-  <div class="grid">
-    <div class="card sensor"><svg class="ico" aria-hidden="true"><use href="#i1"/></svg><div><h4>1. SHT31 / SHT35</h4><p><strong>Measures:</strong> air temperature and relative humidity (&deg;C, %RH)</p><span class="chip">Digital I2C</span></div></div>
-    <div class="card sensor"><svg class="ico" aria-hidden="true"><use href="#i2"/></svg><div><h4>2. NDIR CO2 sensor</h4><p><strong>Measures:</strong> carbon dioxide concentration (ppm)</p><span class="chip">UART</span><span class="chip">or I2C</span></div></div>
+<section id="lab" class="dark" style="padding-top:40px">
+ <div class="wrap">
+  <span class="eyebrow">Play with the idea</span>
+  <h2>Try the thermostat logic.</h2>
+  <p class="lede">Drag the sun. The fan switches on above the setpoint plus a deadband and off once the air falls below the setpoint, so it does not chatter. The proposal plans exactly this deadband idea for its actuators.</p>
+  <div class="lab">
+   <div class="panel">
+    <h3>Air temperature, toy model</h3>
+    <svg id="trace" viewBox="0 0 640 240" role="img" aria-label="Live trace of the toy model temperature against the setpoint band"></svg>
+    <p class="fine"><b>Illustrative toy model only.</b> The numbers (setpoint, deadband, heating and cooling rates) are invented to show the logic. They are not measurements, results or specifications of the proposed system.</p>
+   </div>
+   <div class="panel">
+    <div class="big"><span id="tv">24.0</span><small> &deg;C</small></div>
+    <div class="fine" style="margin:4px 0 0">toy air temperature</div>
+    <div class="ctrl"><label><span>Sun strength</span><span id="sv">40</span></label><input id="sun" type="range" min="0" max="100" value="40"></div>
+    <div class="ctrl"><label><span>Setpoint Tset</span><span id="stv">25.0 &deg;C</span></label><input id="tset" type="range" min="20" max="30" step="0.5" value="25"></div>
+    <div class="ctrl"><label><span>Deadband &Delta;T</span><span id="dv">1.0 &deg;C</span></label><input id="db" type="range" min="0.5" max="3" step="0.5" value="1"></div>
+    <div class="led"><span id="lf">Fan A1 &middot; off</span><span id="lv">Vent A2 &middot; closed</span></div>
+   </div>
   </div>
-
-  <div class="zone"><span style="background:#4e8752"></span><h3>Plant</h3></div>
-  <div class="grid">
-    <div class="card sensor"><svg class="ico" aria-hidden="true"><use href="#i3"/></svg><div><h4>3. PAR sensor</h4><p><strong>Measures:</strong> photosynthetically active radiation, 400-700 nm (&mu;mol/m&sup2;/s)</p><span class="chip">Analog voltage</span></div></div>
-    <div class="card sensor"><svg class="ico" aria-hidden="true"><use href="#i8"/></svg><div><h4>8. IR leaf temperature</h4><p><strong>Measures:</strong> non-contact infrared leaf temperature (&deg;C)</p><span class="chip">Digital I2C</span></div></div>
-  </div>
-
-  <div class="zone"><span style="background:#7a5a3a"></span><h3>Root zone</h3></div>
-  <div class="grid">
-    <div class="card sensor"><svg class="ico" aria-hidden="true"><use href="#i4"/></svg><div><h4>4. Capacitive soil moisture</h4><p><strong>Measures:</strong> soil water content (%VWC), corrosion-resistant capacitive probe</p><span class="chip">Analog</span><span class="chip">Needs calibration</span></div></div>
-    <div class="card sensor"><svg class="ico" aria-hidden="true"><use href="#i5"/></svg><div><h4>5. Waterproof soil temperature</h4><p><strong>Measures:</strong> soil temperature (&deg;C)</p><span class="chip">1-Wire</span></div></div>
-    <div class="card sensor"><svg class="ico" aria-hidden="true"><use href="#i6"/></svg><div><h4>6. Glass-electrode soil pH</h4><p><strong>Measures:</strong> soil pH (0-14)</p><span class="chip">Analog</span></div></div>
-    <div class="card sensor"><svg class="ico" aria-hidden="true"><use href="#i7"/></svg><div><h4>7. Soil EC sensor</h4><p><strong>Measures:</strong> soil electrical conductivity (mS/cm)</p><span class="chip">Analog</span></div></div>
-  </div>
-
-  <div class="zone"><span style="background:#2f6f8a"></span><h3>Water</h3></div>
-  <div class="grid">
-    <div class="card sensor"><svg class="ico" aria-hidden="true"><use href="#i9"/></svg><div><h4>9. Tank water level</h4><p><strong>Measures:</strong> reservoir level (cm and %), ultrasonic or float type</p><span class="chip">Digital</span><span class="chip">or Analog</span></div></div>
-    <div class="card sensor"><svg class="ico" aria-hidden="true"><use href="#i10"/></svg><div><h4>10. Hall-effect flow meter</h4><p><strong>Measures:</strong> water flow rate and volume (L/min and L)</p><span class="chip">Pulses</span></div></div>
-
-  </div>
-
-  <div class="notice-box">
-    <strong>Measurement notes:</strong> Final component models will be verified from datasheets before purchase. The ESP32 ADC is non-linear, so analog channels will be calibrated. The pH and EC probes can disturb each other, so they will be read one at a time or electrically isolated. Soil moisture needs a calibration curve for the actual soil used.
-  </div>
-
-  <h3>ESP32 Interface Map</h3>
-  <div class="imap">
-    <div class="col">
-      <h4>Inputs</h4>
-      <div class="row"><b>I2C</b>SHT31 / SHT35, IR leaf temperature, CO2 (option)</div>
-      <div class="row"><b>UART</b>CO2 sensor (option)</div>
-      <div class="row"><b>1-Wire</b>Soil temperature</div>
-      <div class="row"><b>12-bit ADC</b>PAR, soil moisture, soil pH, soil EC, tank level (analog option)</div>
-      <div class="row"><b>Pulse counter</b>Flow meter</div>
-    </div>
-    <div class="core"><strong>ESP32</strong><small>sample, filter, calibrate, decide</small></div>
-    <div class="col">
-      <h4>Outputs</h4>
-      <div class="row"><b>PWM</b>A1 fan (via MOSFET), A2 vent servo, A5 grow LED</div>
-      <div class="row"><b>Digital / relay</b>A3 pump (relay or MOSFET), A4 solenoid valve (relay with flyback diode), A6 mist (relay)</div>
-      <div class="row"><b>Wi-Fi</b>Monitoring web page and CSV export</div>
-    </div>
-  </div>
+ </div>
 </section>
 
-<!-- 5) Actuators and control -->
-<section id="actuators" class="reveal">
-  <h2>5. The Six Actuators and Control Logic</h2>
-  <div class="grid">
-    <div class="card"><h4>A1 DC exhaust fan</h4><p>PWM through a MOSFET.</p></div>
-    <div class="card"><h4>A2 Roof vent servo</h4><p>Position set by a PWM signal.</p></div>
-
-    <div class="card"><h4>A3 Water pump</h4><p>Small pump, relay or MOSFET.</p></div>
-    <div class="card"><h4>A4 Solenoid valve</h4><p>Relay with a flyback diode.</p></div>
-    <div class="card"><h4>A5 Grow LED light</h4><p>PWM dimming.</p></div>
-    <div class="card"><h4>A6 Mist and cooling</h4><p>Relay.</p></div>
+<section id="sense">
+ <div class="wrap">
+  <span class="eyebrow">Ten ways to listen</span>
+  <h2>Every variable gets its own sensor.</h2>
+  <p class="lede">Ten channels across four zones: air, plant, root zone and water. They talk to the ESP32 in different ways (I&sup2;C, UART, 1-Wire, analog and pulses), which is part of the challenge. Tap a card for its job. Exact models will be confirmed from datasheets before anything is bought.</p>
+  <div class="zones" id="zones"><button class="zbtn on" data-z="all">All ten</button><button class="zbtn" data-z="air">Air</button><button class="zbtn" data-z="plant">Plant</button><button class="zbtn" data-z="root">Root zone</button><button class="zbtn" data-z="water">Water</button></div>
+  <div class="sgrid" id="sgrid"></div>
+  <div class="watch rv">
+   <div><b>The ADC is not linear</b>The ESP32's built-in ADC deviates near the ends of its range, so analog channels will be calibrated against references instead of trusting raw counts.</div>
+   <div><b>Probes can disturb each other</b>Two powered probes (pH and EC) in the same moist soil can interfere. They will be read one at a time or electrically isolated.</div>
+   <div><b>Soil changes the reading</b>A capacitive moisture signal depends on the soil. It becomes % VWC only after calibration against gravimetric samples, with a curve for the actual growing medium.</div>
   </div>
-
-  <h3>Control Logic</h3>
-  <div class="grid">
-    <div class="card">
-      <h4>Rules</h4>
-      <p>If <em>T &gt; T<sub>set</sub> + &Delta;T</em>, switch ventilation on.</p>
-      <p>If soil moisture <em>&theta; &lt; &theta;<sub>min</sub></em>, irrigate until <em>&theta;<sub>target</sub></em> or until a planned volume is measured by the flow sensor.</p>
-      <p>If <em>PAR &lt; PAR<sub>min</sub></em>, switch the grow light on.</p>
-      <p>If relative humidity is out of range: too high, ventilate; too low, short mist pulses.</p>
-    </div>
-    <div class="card">
-      <h4>Interlocks</h4>
-      <p>The pump is inhibited when the tank water level is low.</p>
-      <p>Irrigation stops if the flow sensor reads no flow while the pump is running.</p>
-    </div>
-  </div>
-
-  <h3>On/Off Control with Deadband</h3>
-  <p>Threshold on/off control is planned for irrigation, lighting and misting. A deadband keeps the actuators from switching on and off repeatedly.</p>
-  <figure class="fig tiny">
-    <span class="tag">Illustrative behaviour</span>
-    <svg viewBox="0 0 400 250" role="img" aria-labelledby="dbT">
-      <title id="dbT">On/off control with deadband, illustrative</title>
-      <line x1="30" y1="20" x2="30" y2="125" stroke="#1b3b22" stroke-width="2"/>
-      <line x1="30" y1="125" x2="390" y2="125" stroke="#1b3b22" stroke-width="2"/>
-      <text x="36" y="16" font-size="12" fill="#1b3b22">Measured variable</text>
-      <line x1="30" y1="50" x2="390" y2="50" stroke="#d97724" stroke-width="1.8" stroke-dasharray="6 4"/>
-
-      <line x1="30" y1="95" x2="390" y2="95" stroke="#4e8752" stroke-width="1.8" stroke-dasharray="6 4"/>
-      <text x="388" y="43" font-size="11.5" fill="#9a4f0f" text-anchor="end">Upper threshold: switch ON</text>
-      <text x="388" y="110" font-size="11.5" fill="#2f6b34" text-anchor="end">Lower threshold: switch OFF</text>
-      <path d="M36 50V95M32 50h8M32 95h8" stroke="#1b3b22" stroke-width="1.5" fill="none"/>
-      <text x="46" y="76" font-size="11.5" fill="#1b3b22">deadband</text>
-      <polyline points="40,118 105,50 175,95 245,50 315,95 380,50" fill="none" stroke="#1b3b22" stroke-width="3" stroke-linejoin="round"/>
-      <text x="36" y="158" font-size="12" fill="#1b3b22">Actuator state</text>
-      <path d="M40 215H105V175H175V215H245V175H315V215H380V175" fill="none" stroke="#d97724" stroke-width="3"/>
-      <text x="34" y="180" font-size="11" fill="#566a58">ON</text>
-      <text x="34" y="228" font-size="11" fill="#566a58">OFF</text>
-      <line x1="30" y1="215" x2="390" y2="215" stroke="#d1dcd3" stroke-width="1"/>
-      <text x="388" y="244" font-size="12" fill="#1b3b22" text-anchor="end">time &rarr;</text>
-    </svg>
-    <figcaption>Illustrative behaviour for a cooling action. It is not a measurement or a simulation result.</figcaption>
-  </figure>
-
-  <h3>PID Temperature Control</h3>
-  <p>PID control of air temperature, <em>u(t) = K<sub>p</sub>e(t) + K<sub>i</sub>&int;e(t)dt + K<sub>d</sub>de(t)/dt</em>, is marked <strong>To investigate</strong>. The gains would be tuned experimentally.</p>
-  <figure class="fig mid">
-    <span class="tag">To investigate</span>
-    <svg viewBox="0 0 660 230" role="img" aria-labelledby="pidT">
-      <title id="pidT">PID block diagram, to investigate</title>
-      <text x="8" y="72" font-size="14" font-weight="700" fill="#1b3b22">T<tspan font-size="10" dy="3">set</tspan></text>
-      <path d="M36 82H78" stroke="#1b3b22" stroke-width="2.5" fill="none" marker-end="url(#arrD)"/>
-      <circle cx="98" cy="82" r="20" fill="#fff" stroke="#1b3b22" stroke-width="2.5"/>
-      <text x="88" y="78" font-size="14" font-weight="700" fill="#1b3b22">&minus;</text>
-      <text x="103" y="100" font-size="14" font-weight="700" fill="#1b3b22">+</text>
-      <path d="M118 82H158" stroke="#1b3b22" stroke-width="2.5" fill="none" marker-end="url(#arrD)"/>
-      <text x="124" y="72" font-size="13" font-style="italic" fill="#1b3b22">e</text>
-      <rect x="160" y="28" width="150" height="108" rx="10" fill="#1b3b22"/>
-      <text x="235" y="50" font-size="13" font-weight="700" fill="#f0a35e" text-anchor="middle">PID controller</text>
-      <text x="235" y="76" font-size="14" fill="#f4f1ea" text-anchor="middle">Kp &middot; e</text>
-
-      <text x="235" y="98" font-size="14" fill="#f4f1ea" text-anchor="middle">Ki &middot; &int; e dt</text>
-      <text x="235" y="120" font-size="14" fill="#f4f1ea" text-anchor="middle">Kd &middot; de/dt</text>
-      <path d="M310 82H354" stroke="#1b3b22" stroke-width="2.5" fill="none" marker-end="url(#arrD)"/>
-      <text x="320" y="72" font-size="13" font-style="italic" fill="#1b3b22">u(t)</text>
-      <rect x="356" y="46" width="120" height="72" rx="10" fill="#4e8752"/>
-      <text x="416" y="76" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Fan PWM and</text>
-      <text x="416" y="95" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">roof vent</text>
-      <path d="M476 82H512" stroke="#1b3b22" stroke-width="2.5" fill="none" marker-end="url(#arrD)"/>
-      <rect x="514" y="46" width="130" height="72" rx="10" fill="#e8f1ea" stroke="#4e8752" stroke-width="2.5"/>
-      <text x="579" y="76" font-size="13" font-weight="700" fill="#1b3b22" text-anchor="middle">Greenhouse</text>
-      <text x="579" y="95" font-size="13" font-weight="700" fill="#1b3b22" text-anchor="middle">air temperature</text>
-      <path d="M579 118V182H98V104" stroke="#d97724" stroke-width="2.8" stroke-dasharray="7 5" fill="none" marker-end="url(#arrO)"/>
-      <text x="338" y="174" font-size="13" font-weight="700" fill="#9a4f0f" text-anchor="middle">T measured (SHT3x, filtered and calibrated)</text>
-      <text x="338" y="212" font-size="12" fill="#566a58" text-anchor="middle">e = T measured &minus; T set</text>
-    </svg>
-    <figcaption>Block diagram of a possible PID loop for air temperature. Gains are not defined and will be tuned experimentally.</figcaption>
-  </figure>
+ </div>
 </section>
 
-<!-- 6) Calibration -->
-<section id="calibration" class="reveal">
-  <h2>6. Calibration and Performance Evaluation</h2>
-  <span class="tag">Test plan, no results yet</span>
-
-  <h3>Calibration Flow</h3>
-  <ol class="steps">
-    <li><strong>Collect reference pairs</strong>Sensor reading x and reference value y at several conditions.</li>
-    <li><strong>Fit y = a&middot;x + b</strong>Find slope a and offset b for each channel.</li>
-    <li><strong>Apply in firmware</strong>Use the fitted correction inside the ESP32 code.</li>
-    <li><strong>Verify %E and &sigma;</strong>Check percentage error and spread after correction.</li>
-    <li><strong>Repeat later</strong>Repeat the test later to check drift.</li>
-  </ol>
-
-
-  <h3>Core Concepts</h3>
-  <div class="grid sm">
-    <div class="card"><h4>Calibration</h4><p>Comparing a sensor with a reference and correcting its output.</p></div>
-    <div class="card"><h4>Accuracy</h4><p>How close a measurement is to the reference value.</p></div>
-    <div class="card"><h4>Percentage error</h4><p><em>%E = |x<sub>m</sub> &minus; x<sub>ref</sub>| / x<sub>ref</sub> &times; 100</em></p></div>
-    <div class="card"><h4>Repeatability</h4><p>Agreement between repeated readings under the same conditions, described by &sigma;.</p></div>
-    <div class="card"><h4>Resolution</h4><p>The smallest change the measurement chain can show.</p></div>
-    <div class="card"><h4>Response time</h4><p>&tau; is the time to reach 63.2 % of a step change. t<sub>90</sub> is the time to reach 90 %.</p></div>
-    <div class="card"><h4>Drift</h4><p>Slow change of the output over time at the same input.</p></div>
-    <div class="card"><h4>Reference measurement</h4><p>The trusted instrument or method used as the comparison.</p></div>
+<section id="act" class="dark">
+ <div class="wrap">
+  <span class="eyebrow">Six hands</span>
+  <h2>From decision to physical action.</h2>
+  <p class="lede">Simple actuators do the work. Tap a card to flip it and see how the ESP32 drives it.</p>
+  <div class="acts" id="acts"></div>
+  <h3 style="color:#fff;margin-top:40px">The rules it follows</h3>
+  <div class="rules">
+   <div class="rule rv"><div class="if">If temperature</div><p>is above the setpoint plus a deadband, start ventilation: the fan speed rises with the error and the vent opens. Stop when it falls below the setpoint.</p></div>
+   <div class="rule rv"><div class="if">If soil moisture</div><p>drops below its minimum, irrigate until it reaches the target or the flow sensor reports the planned volume.</p></div>
+   <div class="rule rv"><div class="if">If light</div><p>(PAR) is below its minimum, switch the grow light on during the photoperiod. Off when natural light is enough.</p></div>
+   <div class="rule rv"><div class="if">If humidity</div><p>leaves its band: too high, ventilate. Too low, short pulses of mist.</p></div>
   </div>
-
-  <h3>Planned Evaluation Matrix</h3>
-  <div class="table-wrap">
-    <table>
-      <tr><th>Channel</th><th>Reference method</th><th>Test points</th><th>Metrics</th></tr>
-      <tr><td>Air temperature</td><td>Reference thermometer in the same shaded enclosure</td><td>Several stable temperatures across the operating range</td><td>%E, &sigma;, &tau;, drift</td></tr>
-      <tr><td>Relative humidity</td><td>Saturated-salt chambers</td><td>Two or more known humidity levels</td><td>%E, &sigma;, response time</td></tr>
-      <tr><td>Soil moisture</td><td>Gravimetric, oven-dry</td><td>Dry to saturated, several levels</td><td>Calibration curve, %E</td></tr>
-      <tr><td>Soil pH</td><td>Standard buffers 4.00 / 7.00 / 10.00</td><td>Three points, repeated over weeks</td><td>Slope, offset, drift</td></tr>
-      <tr><td>Flow rate</td><td>Known volume in a graduated cylinder</td><td>Several pump flow rates</td><td>K-factor, &sigma;, %E</td></tr>
-      <tr><td>CO2</td><td>Outdoor fresh-air baseline</td><td>Baseline plus step changes</td><td>Offset, t<sub>90</sub>, drift</td></tr>
-    </table>
+  <div class="lockbox">
+   <div class="lock rv"><b>Interlock 1</b><p style="margin:.3em 0 0">The pump is blocked when the tank level is low, so it never runs dry.</p></div>
+   <div class="lock rv"><b>Interlock 2</b><p style="margin:.3em 0 0">Irrigation stops if the flow sensor reads no flow. Measurements guard the actuators.</p></div>
   </div>
-  <div class="notice-box dark">
-    <strong>Status:</strong> Test plan only. <strong>No results yet.</strong> Gravimetric moisture: <em>&theta;<sub>g</sub> = (m<sub>wet</sub> &minus; m<sub>dry</sub>) / m<sub>dry</sub></em>. Flow meter factor: <em>K = pulses per litre</em>.
+  <p style="margin-top:16px;color:#b5cbc2">Threshold on/off control with a deadband is the plan for irrigation, lighting and misting, where slow switching is fine.</p>
+  <div class="pid rv">
+   <span class="tag">To investigate</span>
+   <h3 style="color:#fff;margin:10px 0 0">PID for air temperature</h3>
+   <p style="color:#b5cbc2;margin:.3em 0">Fan speed as a smooth, continuous output instead of on/off. Gains would be tuned experimentally, none are chosen yet.</p>
+   <svg viewBox="0 0 700 150" role="img" aria-label="Block diagram: setpoint minus measured gives error into a PID controller, then fan PWM, then greenhouse air, with a feedback line from the SHT3x sensor">
+    <g font-family="system-ui" font-size="15" fill="#fff"><text x="6" y="58">Tset</text>
+     <circle cx="92" cy="54" r="16" fill="none" stroke="#b9e26a" stroke-width="2.5"/><text x="86" y="59">&#8722;</text>
+     <path d="M30 54H76M108 54H150" stroke="#b9e26a" stroke-width="2.5"/><text x="118" y="44">e</text>
+     <rect x="150" y="22" width="150" height="64" rx="10" fill="#143b36" stroke="#ffb347" stroke-width="2.5"/><text x="225" y="50" text-anchor="middle" font-weight="700">PID</text><text x="225" y="72" text-anchor="middle" font-size="13" fill="#b5cbc2">Kp &middot; Ki &middot; Kd</text>
+     <path d="M300 54H350" stroke="#b9e26a" stroke-width="2.5"/><text x="312" y="44">u(t)</text>
+     <rect x="350" y="22" width="130" height="64" rx="10" fill="#143b36" stroke="#b9e26a" stroke-width="2.5"/><text x="415" y="50" text-anchor="middle">Fan PWM</text><text x="415" y="70" text-anchor="middle" font-size="13" fill="#b5cbc2">+ roof vent</text>
+     <path d="M480 54H530" stroke="#b9e26a" stroke-width="2.5"/>
+     <rect x="530" y="22" width="150" height="64" rx="10" fill="#1f5a45" stroke="#b9e26a" stroke-width="2.5"/><text x="605" y="50" text-anchor="middle">Greenhouse</text><text x="605" y="70" text-anchor="middle" font-size="13" fill="#b5cbc2">air temperature</text>
+     <path d="M605 86V128H92V70" fill="none" stroke="#ffb347" stroke-width="2.5" stroke-dasharray="6 6"/><text x="250" y="122" fill="#ffb347">T measured (SHT3x, filtered and calibrated)</text></g>
+   </svg>
   </div>
-
-  <figure class="fig tiny">
-    <span class="tag">Illustrative example, not experimental data</span>
-    <svg viewBox="0 0 360 300" role="img" aria-labelledby="chT">
-
-      <title id="chT">Measured versus reference, illustrative</title>
-      <rect x="50" y="20" width="290" height="230" fill="#fff" stroke="#d1dcd3"/>
-      <line x1="50" y1="250" x2="340" y2="20" stroke="#566a58" stroke-width="2" stroke-dasharray="6 4"/>
-      <line x1="50" y1="236" x2="340" y2="42" stroke="#d97724" stroke-width="2.5"/>
-      <g fill="#1b3b22"><circle cx="85" cy="228" r="5"/><circle cx="130" cy="196" r="5"/><circle cx="170" cy="172" r="5"/><circle cx="215" cy="134" r="5"/><circle cx="255" cy="108" r="5"/><circle cx="300" cy="72" r="5"/></g>
-      <text x="195" y="285" font-size="13" fill="#1b3b22" text-anchor="middle">Reference value</text>
-      <text x="14" y="135" font-size="13" fill="#1b3b22" text-anchor="middle" transform="rotate(-90 14 135)">Sensor reading</text>
-      <text x="60" y="38" font-size="11.5" fill="#566a58">- - ideal: measured = reference</text>
-      <text x="60" y="54" font-size="11.5" fill="#9a4f0f">&mdash; fit y = a&middot;x + b</text>
-    </svg>
-    <figcaption>Illustrative example only. The points were drawn by hand to explain the fit, not measured.</figcaption>
-  </figure>
+ </div>
 </section>
 
-<!-- 7) Dashboard -->
-<section id="dashboard" class="reveal">
-  <h2>7. Monitoring Dashboard (Concept)</h2>
-  <p>A planned monitoring page served by the ESP32 over Wi-Fi, with live values, trends, actuator status, alarms and CSV export.</p>
-  <div class="pipe" aria-label="Data pipeline">
-    <span class="n">10 sensors</span><span class="ar">&rarr;</span>
-    <span class="n">ESP32 (sample, filter, calibrate)</span><span class="ar">&rarr;</span>
-    <span class="n">Time-stamped log</span><span class="ar">&rarr;</span>
-    <span class="n">Wi-Fi web page</span><span class="ar">&rarr;</span>
-    <span class="n">CSV export</span>
+<section id="trust">
+ <div class="wrap">
+  <span class="eyebrow">Can we trust the numbers?</span>
+  <h2>Calibration is the real project.</h2>
+  <div class="trust">
+   <div class="rv">
+    <p class="lede">Before any measurement drives control, the project plans to judge its quality: put each sensor beside a better reference, record pairs, fit a correction, apply it in the firmware, then check that error and spread dropped. And repeat later to catch drift.</p>
+    <p>Examples of the planned references: a reference thermometer in a shaded enclosure, standard pH buffers (4.00, 7.00, 10.00), oven-dried soil samples, and a known volume of water in a graduated cylinder.</p>
+    <span class="stamp">Test plan &middot; no results yet</span>
+   </div>
+   <div class="cbox rv">
+    <div class="toggle"><button class="on" data-m="raw">Raw reading</button><button data-m="fix">After correction</button></div>
+    <svg id="cal" viewBox="0 0 420 300" role="img" aria-label="Illustrative scatter of sensor reading against reference with a fitted line"></svg>
+    <p class="fine" style="color:var(--mut)"><b>Illustrative example, not experimental data.</b> Points are drawn by hand to show what a fit y = a&middot;x + b does.</p>
+   </div>
   </div>
-
-  <div class="dash">
-    <div class="dash-top">
-      <b>Smart Greenhouse 4.0, live view (layout mockup)</b>
-      <span class="samp">Sample values for layout only</span>
-    </div>
-    <div class="tiles">
-
-      <div class="tile"><small>Air temperature</small><div class="v">24.6 <span>&deg;C</span></div></div>
-      <div class="tile"><small>Relative humidity</small><div class="v">68 <span>%</span></div></div>
-      <div class="tile"><small>CO2</small><div class="v">612 <span>ppm</span></div></div>
-      <div class="tile"><small>Soil moisture</small><div class="v">41 <span>% VWC</span></div></div>
-      <div class="tile"><small>Soil temperature</small><div class="v">21.3 <span>&deg;C</span></div></div>
-      <div class="tile"><small>PAR</small><div class="v">420 <span>&micro;mol/m&sup2;/s</span></div></div>
-      <div class="tile"><small>Leaf temperature</small><div class="v">23.1 <span>&deg;C</span></div></div>
-      <div class="tile"><small>Tank level</small><div class="v">72 <span>%</span></div></div>
-      <div class="tile"><small>Flow</small><div class="v">0.00 <span>L/min</span></div></div>
-    </div>
-    <div class="dash-cols">
-      <div class="panel">
-        <h4>Actuator status (sample)</h4>
-        <ul>
-          <li>A1 Exhaust fan <em>OFF</em></li>
-          <li>A2 Roof vent <em>closed</em></li>
-          <li>A3 Water pump <em>OFF</em></li>
-          <li>A4 Solenoid valve <em>closed</em></li>
-          <li>A5 Grow LED <em>OFF</em></li>
-          <li>A6 Mist <em>OFF</em></li>
-        </ul>
-      </div>
-      <div class="panel">
-        <h4>Sensor alarms (sample)</h4>
-        <ul>
-          <li><span><span class="dot"></span>Channels in range</span><em>no active alarm</em></li>
-          <li><span><span class="dot o"></span>Planned alarm</span><em>out-of-range reading</em></li>
-          <li><span><span class="dot o"></span>Planned alarm</span><em>illogical reading</em></li>
-          <li><span><span class="dot o"></span>Planned alarm</span><em>no flow while pump on</em></li>
-          <li><span><span class="dot o"></span>Planned alarm</span><em>low tank level</em></li>
-        </ul>
-      </div>
-
-      <div class="panel">
-        <h4>Trend (sample shape only)</h4>
-        <svg viewBox="0 0 240 110" width="100%" role="img" aria-label="Sample trend line for layout only">
-          <rect x="0" y="0" width="240" height="110" rx="6" fill="#111812"/>
-          <path d="M10 90H230M10 55H230M10 20H230" stroke="#2a3d2d" stroke-width="1"/>
-          <polyline points="10,78 40,70 70,60 100,64 130,48 160,52 190,38 230,42" fill="none" stroke="#f0a35e" stroke-width="2.5" stroke-linejoin="round"/>
-          <text x="120" y="104" font-size="10" fill="#aac3ad" text-anchor="middle">time &rarr;</text>
-        </svg>
-        <button class="btn-off" type="button" disabled>Export CSV (planned)</button>
-      </div>
-    </div>
+  <div class="steps rv">
+   <div class="stp"><i>1</i><b>Collect reference pairs</b><span>Sensor reading and reference value at several conditions.</span></div>
+   <div class="stp"><i>2</i><b>Fit y = a&middot;x + b</b><span>Slope and offset for each channel.</span></div>
+   <div class="stp"><i>3</i><b>Apply in firmware</b><span>The correction runs inside the ESP32 code.</span></div>
+   <div class="stp"><i>4</i><b>Verify %E and &sigma;</b><span>Check percentage error and spread after correction.</span></div>
+   <div class="stp"><i>5</i><b>Repeat later</b><span>See whether the sensor drifted.</span></div>
   </div>
+  <div class="words rv">
+   <div><b>Accuracy</b>How close a reading is to the reference value.</div>
+   <div><b>Percentage error</b>%E = |x<sub>m</sub> &minus; x<sub>ref</sub>| / x<sub>ref</sub> &times; 100</div>
+   <div><b>Repeatability</b>Agreement of repeated readings, described by &sigma;.</div>
+   <div><b>Resolution</b>The smallest change that can be detected and shown.</div>
+   <div><b>Response time</b>&tau; is the time to reach 63.2 % of a step, t<sub>90</sub> to reach 90 %.</div>
+   <div><b>Drift</b>Slow change of output while the true input stays constant.</div>
+   <div><b>Calibration</b>Relating output to a known reference to get a correction equation.</div>
+   <div><b>Reference</b>An instrument of known, better accuracy used as the standard.</div>
+  </div>
+  <h3>The planned evaluation matrix</h3>
+  <div id="matrix"></div>
+  <p class="fine" style="color:var(--mut);margin-top:12px">Gravimetric moisture: &theta;<sub>g</sub> = (m<sub>wet</sub> &minus; m<sub>dry</sub>) / m<sub>dry</sub>. Flow meter: K = pulses per litre.</p>
+ </div>
 </section>
 
-<!-- 8) Future development -->
-<section id="future" class="reveal">
-  <h2>8. Future Development (Out of Core Scope)</h2>
-  <div class="grid sm">
-    <div class="card"><h4>Sensor fault detection</h4></div>
-    <div class="card"><h4>Data filtering</h4><p>Moving average, median and Kalman.</p></div>
-    <div class="card"><h4>Sensor fusion</h4><p>For example, VPD.</p></div>
-    <div class="card"><h4>Fuzzy logic</h4></div>
-    <div class="card"><h4>Predictive irrigation</h4></div>
-    <div class="card"><h4>Ventilation optimization</h4></div>
-    <div class="card"><h4>Energy monitoring</h4></div>
+<section id="dash" class="dark">
+ <div class="wrap">
+  <span class="eyebrow">A window onto it</span>
+  <h2>The dashboard, as a concept.</h2>
+  <p class="lede">The ESP32 is planned to serve a live page over Wi-Fi: live values, trends, actuator states and alarms, with CSV export for analysis.</p>
+  <div class="dash rv">
+   <div class="dtop"><span><span class="dot"></span><b>SG 4.0 &middot; Greenhouse Monitor</b> &middot; ESP32 node &middot; Wi-Fi</span><span class="tag">Concept design &middot; sample values for layout only</span></div>
+   <div class="tiles">
+    <div class="tile"><small>Air temperature</small><div class="v">24.6<i>&deg;C</i></div><em>setpoint 25.0</em></div>
+    <div class="tile"><small>Relative humidity</small><div class="v">68<i>%RH</i></div><em>band 60&ndash;75</em></div>
+    <div class="tile"><small>CO&#8322; concentration</small><div class="v">612<i>ppm</i></div><em>NDIR</em></div>
+    <div class="tile"><small>Soil moisture</small><div class="v">41<i>% VWC</i></div><em>irrigate below 35</em></div>
+    <div class="tile"><small>Soil temperature</small><div class="v">21.3<i>&deg;C</i></div><em>root zone</em></div>
+    <div class="tile"><small>Light (PAR)</small><div class="v">420<i>&micro;mol&middot;m&#8315;&sup2;&middot;s&#8315;&sup1;</i></div><em>grow light 80 %</em></div>
+    <div class="tile"><small>Leaf temperature</small><div class="v">23.1<i>&deg;C</i></div><em>leaf &minus; air: &minus;1.5 K</em></div>
+    <div class="tile"><small>Water tank level</small><div class="v">72<i>%</i></div><em>alarm below 20 %</em></div>
+    <div class="tile"><small>Irrigation flow</small><div class="v">0.00<i>L/min</i></div><em>last cycle 1.2 L</em></div>
+   </div>
+   <div class="dgrid">
+    <div class="dlist"><b style="display:block;margin-bottom:6px;color:#9fc2b4;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase">Actuator status (sample)</b>
+     <div><b>A1 Exhaust fan</b><span class="on_">ON &middot; 55 %</span></div><div><b>A2 Roof vent</b><span class="on_">30&deg; open</span></div><div><b>A3 Water pump</b><span class="off_">OFF</span></div><div><b>A4 Solenoid valve</b><span class="off_">CLOSED</span></div><div><b>A5 Grow light</b><span class="on_">ON &middot; 80 %</span></div><div><b>A6 Mist system</b><span class="off_">OFF</span></div></div>
+    <div class="dlist"><b style="display:block;margin-bottom:6px;color:#9fc2b4;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase">Sensor alarms (sample)</b>
+     <div class="warn">pH probe &middot; recalibration due<br>last buffer check 30 days ago</div><div class="warn">EC reading unstable<br>high scatter, check probe contact</div><div class="on_">Irrigation cycle complete<br>volume confirmed by flow sensor</div></div>
+   </div>
   </div>
+  <div class="path rv"><span>10 sensors</span><i>&rarr;</i><span>ESP32: sample, filter, calibrate</span><i>&rarr;</i><span>Time-stamped log</span><i>&rarr;</i><span>Wi-Fi web page</span><i>&rarr;</i><span>CSV export</span></div>
+ </div>
 </section>
 
-<!-- 9) Expected results and conclusion -->
-<section id="conclusion" class="reveal">
-  <h2>9. Expected Results and Conclusion</h2>
-  <h3>Expected Deliverables</h3>
+<section id="next">
+ <div class="wrap">
+  <span class="eyebrow">What it should grow into</span>
+  <h2>The core, then the extras.</h2>
+  <p class="lede">The core scope is ten-channel monitoring and logging, sensor calibration and error analysis, threshold control with a PID study, and a live dashboard. Past that, these ideas are planned as future development.</p>
+  <div class="seeds">
+   <div class="seed rv"><b>Sensor fault detection</b><span>Flag stuck, out-of-range or implausible readings using range and rate-of-change checks.</span></div>
+   <div class="seed rv"><b>Data filtering</b><span>Moving average, median and Kalman filters before control decisions.</span></div>
+   <div class="seed rv"><b>Sensor fusion</b><span>Combine air temperature, RH and leaf temperature into derived indicators such as vapour pressure deficit.</span></div>
+   <div class="seed rv"><b>Fuzzy logic control</b><span>Rule-based control for coupled variables, such as temperature and humidity together.</span></div>
+   <div class="seed rv"><b>Predictive irrigation</b><span>Use soil-moisture trends to water before the crop reaches stress.</span></div>
+   <div class="seed rv"><b>Ventilation optimization</b><span>Coordinate fan, vent and mist to reach setpoints with the least actuation.</span></div>
+   <div class="seed rv"><b>Energy monitoring</b><span>Measure actuator current and power, then reduce energy used per day.</span></div>
+  </div>
+ </div>
+</section>
 
-  <ul>
-    <li>A functional scaled-down prototype</li>
-    <li>Integration of 10 measurement channels</li>
-    <li>Automatic environmental control</li>
-    <li>A real-time monitoring interface</li>
-    <li>Practical calibration experiments</li>
-    <li>Analysis of performance errors</li>
-    <li>A demonstration of feedback control</li>
+<section class="dark" style="padding:80px 0">
+ <div class="wrap">
+  <span class="eyebrow">If it works</span>
+  <h2>What the finished project should deliver.</h2>
+  <ul class="outs">
+   <li><b>A working prototype.</b> A compact, bench-scale enclosure with plants, sensors and actuators.</li>
+   <li><b>Ten integrated channels.</b> I&sup2;C, UART, 1-Wire, analog and pulse inputs.</li>
+   <li><b>Automatic control.</b> Ventilation, irrigation, lighting and misting acting on measurements.</li>
+   <li><b>A live interface.</b> Values, trends, actuator states and alarms over Wi-Fi.</li>
+   <li><b>Calibration experiments.</b> Temperature, soil moisture, pH and flow against references.</li>
+   <li><b>Error analysis.</b> Percentage error, repeatability, resolution, response time and drift.</li>
+   <li><b>A feedback demo.</b> Disturbance, then measurement, then correction on a real process.</li>
   </ul>
-  <h3>Conclusion</h3>
-  <p>The project brings together the main ideas of the course: sensing, signal conditioning, calibration, error estimation and closing a control loop. Agriculture is a suitable example because plant growth depends on many interacting variables.</p>
+  <p class="lede" style="margin-top:30px">Smart Greenhouse 4.0 brings the main ideas of Measurement and Instrumentation into one system: sensing physical quantities, conditioning and acquiring signals, calibrating against references, quantifying error, and using the results to close a control loop. Agriculture is a good test case because plant growth depends on several variables that interact and change through the day. Reliable measurement is the foundation of automatic control.</p>
+ </div>
 </section>
 
-</main>
-
-<footer>
-  <p><strong>Mechatronics Engineering Department - Measurement and Instrumentation</strong></p>
-  <p style="font-size:.82rem;margin-top:.4rem">Smart Greenhouse 4.0, Initial Project Proposal. Nothing on this page has been built or tested.</p>
-</footer>
+<footer><div class="wrap"><b>Smart Greenhouse 4.0</b> &middot; Initial Project Proposal<br>Mechatronics Engineering Department &middot; Measurement and Instrumentation<br><span style="opacity:.8">Nothing on this page has been built or tested. All drawings are concepts and all values shown are illustrative.</span></div></footer>
+<button id="top" type="button" aria-label="Back to top">&#8593;</button>
 
 <script>
 (function(){
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var header = document.querySelector('header');
-  var btn = document.getElementById('menuBtn');
-  var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
-  var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
-
-  /* Mobile menu */
-  function setMenu(open){
-    header.classList.toggle('open', open);
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-
-  }
-  btn.addEventListener('click', function(){ setMenu(!header.classList.contains('open')); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ setMenu(false); } });
-
-  /* Smooth scroll */
-  links.concat(Array.prototype.slice.call(document.querySelectorAll('a.logo'))).forEach(function(a){
-    a.addEventListener('click', function(e){
-      var id = a.getAttribute('href');
-      if(!id || id.charAt(0) !== '#'){ return; }
-      var target = document.querySelector(id);
-      if(!target){ return; }
-      e.preventDefault();
-      setMenu(false);
-      var top = target.getBoundingClientRect().top + window.pageYOffset - (header.offsetHeight + 12);
-      window.scrollTo({top: top, behavior: reduce ? 'auto' : 'smooth'});
-      if(history.replaceState){ history.replaceState(null, '', id); }
-    });
-  });
-
-  /* Active nav link */
-  function setActive(id){
-    links.forEach(function(l){ l.classList.toggle('active', l.getAttribute('href') === '#' + id); });
-  }
-  if('IntersectionObserver' in window){
-    var navObs = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){ if(en.isIntersecting){ setActive(en.target.id); } });
-    }, {rootMargin: '-30% 0px -60% 0px', threshold: 0});
-    sections.forEach(function(s){ navObs.observe(s); });
-
-    /* Fade-in on scroll */
-    var revObs = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-
-        if(en.isIntersecting){ en.target.classList.add('in'); revObs.unobserve(en.target); }
-      });
-    }, {threshold: 0.08});
-    document.querySelectorAll('.reveal').forEach(function(el){ revObs.observe(el); });
-  } else {
-    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
-    window.addEventListener('scroll', function(){
-      var cur = sections[0].id;
-      sections.forEach(function(s){ if(s.getBoundingClientRect().top < 140){ cur = s.id; } });
-      setActive(cur);
-    });
-  }
-  setActive('hero');
-})();
-</script>
-<style>
-#sgProg{position:fixed;top:0;left:0;height:3px;width:0;background:#d9772b;z-index:9999;pointer-events:none}
-#sgTop{position:fixed;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;border:0;background:#1d3b25;color:#fff;font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9998}
-#sgTop.show{opacity:.92;pointer-events:auto}
-@media (prefers-reduced-motion:reduce){#sgProg{transition:none}}
-</style><div id="sgProg"></div><button id="sgTop" aria-label="Back to top" type="button">&#8593;</button>
-<script>
-(function(){
-var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var bar=document.getElementById('sgProg'),top=document.getElementById('sgTop'),tick=false;
-function upd(){var h=document.documentElement.scrollHeight-innerHeight;var y=window.scrollY||0;bar.style.width=(h>0?y/h*100:0)+'%';top.classList.toggle('show',y>innerHeight*0.8);tick=false}
+document.body.classList.remove('nojs');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return [].slice.call((c||document).querySelectorAll(s))};
+/* stars */
+var st=$('#stars');for(var i=0;i<46;i++){var d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.top=Math.random()*55+'%';d.style.animationDelay=(Math.random()*3)+'s';st.appendChild(d)}
+/* data */
+var S=[
+['1','SHT31 / SHT35','air','Air temperature and relative humidity','&deg;C &middot; %RH','Digital, I&sup2;C','The main climate variables. Drive ventilation and misting decisions.'],
+['2','NDIR CO&#8322; sensor','air','Carbon dioxide concentration','ppm','UART or I&sup2;C','Shows air exchange and photosynthesis conditions. Supports ventilation decisions.'],
+['3','PAR sensor','plant','Photosynthetically active radiation, 400&ndash;700 nm','&micro;mol&middot;m&#8315;&sup2;&middot;s&#8315;&sup1;','Analog voltage','Measures light the plants can use. Switches supplementary lighting.'],
+['4','Capacitive soil moisture','root','Soil water content','% VWC','Analog','Starts and stops irrigation. The main input for watering decisions. Needs calibration.'],
+['5','Soil temperature probe','root','Root-zone temperature','&deg;C','Digital, 1-Wire','Monitors root conditions. Context for irrigation timing.'],
+['6','Soil pH probe','root','Soil acidity / alkalinity','pH (0&ndash;14)','Analog','Indicates nutrient availability to the roots. Glass electrode with a board.'],
+['7','EC probe','root','Electrical conductivity of soil water','mS/cm','Analog','An indicator of dissolved salts and salinity stress.'],
+['8','Infrared leaf sensor','plant','Leaf surface temperature, non-contact','&deg;C','Digital, I&sup2;C','Detects heat stress. Compared with air temperature.'],
+['9','Tank water level','water','Irrigation tank level','cm &middot; % full','Digital / analog','Low-water alarm. Prevents pump dry-running. Ultrasonic or float type.'],
+['10','Flow sensor','water','Irrigation water flow rate and total volume','L/min &middot; L','Pulse train','Confirms water actually reaches the plants. Hall-effect turbine.']];
+var ZN={air:'Air',plant:'Plant',root:'Root zone',water:'Water'};
+var g=$('#sgrid');S.forEach(function(s){var c=document.createElement('div');c.className='sc rv';c.dataset.z=s[2];
+c.innerHTML='<span class="no">'+s[0]+'</span><div class="z Z-'+s[2]+'">'+ZN[s[2]]+'</div><h3>'+s[1]+'</h3><p>'+s[3]+'</p><span class="unit">'+s[4]+'</span><span class="unit">'+s[5]+'</span><div class="more">'+s[6]+'</div>';
+c.addEventListener('click',function(){c.classList.toggle('open')});g.appendChild(c)});
+$$('.zbtn').forEach(function(b){b.addEventListener('click',function(){$$('.zbtn').forEach(function(x){x.classList.remove('on')});b.classList.add('on');var z=b.dataset.z;$$('.sc').forEach(function(c){c.classList.toggle('dim',z!=='all'&&c.dataset.z!==z)})})});
+var A=[['A1','DC exhaust fan','Removes warm, humid air','PWM speed control through a MOSFET.'],['A2','Roof vent servo','Sets the window opening angle','Position set by a PWM signal.'],['A3','Mini water pump','Delivers tank water to the beds','Switched with a relay or a MOSFET.'],['A4','Solenoid valve','Opens or closes the irrigation line','Relay with a flyback diode.'],['A5','LED grow light','Supplementary lighting','PWM dimming through a MOSFET.'],['A6','Mist / cooling','Raises humidity, evaporative cooling','Switched with a relay.']];
+var ac=$('#acts');A.forEach(function(a){var c=document.createElement('div');c.className='ac rv';c.innerHTML='<div class="in2"><div class="fa"><div class="id">'+a[0]+'</div><h3>'+a[1]+'</h3><small>'+a[2]+'</small></div><div class="fb"><div class="id">'+a[0]+'</div><h3>How it is driven</h3><small style="opacity:1;font-size:.95rem">'+a[3]+'</small></div></div>';c.addEventListener('click',function(){c.classList.toggle('f')});ac.appendChild(c)});
+var M=[['Air temperature','Reference thermometer in the same shaded enclosure','Several stable temperatures across the operating range','%E, &sigma;, &tau;, drift'],['Relative humidity','Saturated-salt reference chambers','Two or more known humidity levels','%E, &sigma;, response time'],['Soil moisture','Gravimetric (oven-dry) samples','Dry to saturated, several levels','Calibration curve, %E'],['Soil pH','Standard buffers 4.00 / 7.00 / 10.00','Three points, repeated over weeks','Slope, offset, drift'],['Flow rate','Known volume in a graduated cylinder','Several pump flow rates','K-factor, &sigma;, %E'],['CO&#8322;','Outdoor fresh-air baseline','Baseline plus step changes','Offset, t<sub>90</sub>, drift']];
+var mx=$('#matrix');M.forEach(function(m,i){var d=document.createElement('details');d.className='m';if(i===0)d.open=true;d.innerHTML='<summary>'+m[0]+'</summary><div class="bd"><div><b>Reference method</b>'+m[1]+'</div><div><b>Test points</b>'+m[2]+'</div><div><b>Metrics to report</b>'+m[3]+'</div></div>';mx.appendChild(d)});
+/* calibration scatter (illustrative, hand-made) */
+var cal=$('#cal'),P=[[30,236],[70,208],[110,168],[150,150],[190,110],[230,96],[270,64],[310,42]],raw=P;
+var fix=P.map(function(p,i){var ideal=[30,70,110,150,190,230,270,310][i];return [p[0],300-(p[0]*0.74+22+((i%2)?3:-3))-0]});
+function drawCal(mode){var h='<rect x="40" y="10" width="360" height="250" fill="#fbf8ee" stroke="rgba(14,38,36,.15)"/>';
+h+='<line x1="40" y1="260" x2="400" y2="10" stroke="#6b7f78" stroke-dasharray="5 5"/><text x="300" y="30" fill="#6b7f78" font-size="11" font-family="system-ui">ideal: measured = reference</text>';
+var pts=raw.map(function(p){return [p[0]+30,p[1]-30]});
+if(mode==='raw'){h+='<line x1="48" y1="244" x2="380" y2="26" stroke="#d9772b" stroke-width="2"/><text x="236" y="170" fill="#b3541b" font-size="11" font-family="system-ui">fit y = a&middot;x + b</text>';pts.forEach(function(p){h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#0e2624"/>'})}
+else{pts.forEach(function(p,i){var t=260-((p[0]-40)/360)*250;var q=t+((i%2)?-2:2);h+='<circle cx="'+p[0]+'" cy="'+q+'" r="5" fill="#3f9b6b"/>'});}
+h+='<text x="220" y="288" text-anchor="middle" fill="#5b6f68" font-size="12" font-family="system-ui">Reference value</text><text transform="translate(14 140) rotate(-90)" text-anchor="middle" fill="#5b6f68" font-size="12" font-family="system-ui">Sensor reading</text>';
+h+=mode==='raw'?'<text x="56" y="34" fill="#0e2624" font-size="12" font-weight="700" font-family="system-ui">Raw: offset and slope error</text>':'<text x="56" y="34" fill="#25704a" font-size="12" font-weight="700" font-family="system-ui">After correction: points hug the ideal line</text>';
+cal.innerHTML=h}
+drawCal('raw');$$('.toggle button').forEach(function(b){b.addEventListener('click',function(){$$('.toggle button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');drawCal(b.dataset.m)})});
+/* toy thermostat */
+var T=24,fan=false,hist=[],sunI=$('#sun'),tsI=$('#tset'),dbI=$('#db'),W=640,H=240,N=160;
+for(var i=0;i<N;i++)hist.push(T);
+function step(){var sun=+sunI.value,ts=+tsI.value,db=+dbI.value;
+ if(!fan&&T>ts+db)fan=true;else if(fan&&T<ts)fan=false;
+ T+= (sun*0.0045 - 0.05*0 ) - (fan?0.075:0) - (T-18)*0.004;
+ if(T<15)T=15;if(T>40)T=40;hist.push(T);hist.shift();draw(ts,db)}
+function y(v){return H-((v-16)/(36-16))*(H-30)-10}
+function draw(ts,db){var s=$('#trace'),h='';
+ h+='<rect x="0" y="'+y(ts+db)+'" width="'+W+'" height="'+(y(ts)-y(ts+db))+'" fill="rgba(255,179,71,.18)"/>';
+ h+='<line x1="0" x2="'+W+'" y1="'+y(ts)+'" y2="'+y(ts)+'" stroke="#58e08a" stroke-dasharray="6 6"/><line x1="0" x2="'+W+'" y1="'+y(ts+db)+'" y2="'+y(ts+db)+'" stroke="#ffb347" stroke-dasharray="6 6"/>';
+ h+='<text x="8" y="'+(y(ts)+14)+'" fill="#58e08a" font-size="11" font-family="system-ui">Tset: fan off below this</text><text x="8" y="'+(y(ts+db)-5)+'" fill="#ffb347" font-size="11" font-family="system-ui">Tset + &Delta;T: fan on above this</text>';
+ var p=hist.map(function(v,i){return (i/(N-1)*W).toFixed(1)+','+y(v).toFixed(1)}).join(' ');
+ h+='<polyline points="'+p+'" fill="none" stroke="#b9e26a" stroke-width="3" stroke-linejoin="round"/>';
+ s.innerHTML=h;$('#tv').textContent=T.toFixed(1);
+ $('#lf').textContent='Fan A1 \u00b7 '+(fan?'on':'off');$('#lf').className=fan?'on':'';
+ $('#lv').textContent='Vent A2 \u00b7 '+(fan?'open':'closed');$('#lv').className=fan?'on':'';
+ $('#sv').textContent=sunI.value;$('#stv').textContent=(+tsI.value).toFixed(1)+' \u00b0C';$('#dv').textContent=(+dbI.value).toFixed(1)+' \u00b0C'}
+draw(25,1);
+var run=!reduce;if(run){setInterval(step,90)}else{$$('#lab input').forEach(function(i){i.addEventListener('input',function(){for(var k=0;k<60;k++)step()})});for(var k=0;k<80;k++)step()}
+/* scroll */
+var prog=$('#prog'),top=$('#top'),tick=false;
+function upd(){var h=document.documentElement.scrollHeight-innerHeight,y=scrollY;prog.style.width=(h>0?y/h*100:0)+'%';top.classList.toggle('show',y>innerHeight*.8);tick=false}
 addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd();
 top.addEventListener('click',function(){scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
-if(reduce||!('IntersectionObserver' in window))return;
-document.querySelectorAll('.grid,.steps,tbody,ul').forEach(function(g){[].slice.call(g.children).forEach(function(c,i){if(c.classList.contains('reveal')||c.classList.contains('card'))c.style.transitionDelay=Math.min(i,8)*70+'ms'})});
-var shapes=[];
-document.querySelectorAll('svg[role="img"]').forEach(function(svg){
- svg.querySelectorAll('path,line,polyline').forEach(function(el){
-  if(!el.getTotalLength||el.closest('defs')||el.closest('marker'))return;
-  var cs=getComputedStyle(el);if(cs.fill!=='none'||cs.stroke==='none'||cs.animationName!=='none'||cs.strokeDasharray!=='none')return;
-  var L=el.getTotalLength();if(!L||L>4000)return;
-  el.style.strokeDasharray=L;el.style.strokeDashoffset=L;el.style.transition='stroke-dashoffset 1.4s ease';el._L=L;shapes.push(el)});
-});
-var pops=[];
-document.querySelectorAll('svg[role="img"] g').forEach(function(g){if(g.querySelector('g')||g.closest('defs')||g.closest('marker'))return;if(getComputedStyle(g).animationName!=='none')return;g.style.opacity=0;g.style.transition='opacity .6s ease';pops.push(g)});
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.querySelectorAll('path,line,polyline').forEach(function(el,i){if(el._L){el.style.transitionDelay=(i*60)+'ms';el.style.strokeDashoffset=0}});e.target.querySelectorAll('g').forEach(function(g,i){if(pops.indexOf(g)>-1){g.style.transitionDelay=(i*70)+'ms';g.style.opacity=1}});io.unobserve(e.target)}})},{threshold:.2});
-document.querySelectorAll('svg[role="img"]').forEach(function(s){io.observe(s)});
-var hero=document.querySelector('#hero,.hero');
-if(hero){addEventListener('scroll',function(){var y=Math.min(scrollY,600);hero.style.backgroundPositionY=(y*0.15)+'px'},{passive:true})}
+/* reveal + story + nav */
+if('IntersectionObserver' in window){
+ var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}})},{threshold:.12});
+ $$('.rv').forEach(function(el,i){el.style.transitionDelay=(i%4)*70+'ms';ro.observe(el)});
+ var stage=$('#stage'),bo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){$$('.beat').forEach(function(b){b.classList.remove('on')});e.target.classList.add('on');stage.dataset.s=e.target.dataset.s}})},{rootMargin:'-40% 0px -40% 0px'});
+ $$('.beat').forEach(function(b){bo.observe(b)});
+ var links=$$('#nav a'),secs=['top0','why','story','lab','sense','act','trust','dash','next'].map(function(id){return document.getElementById(id)});
+ var no=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-45% 0px -50% 0px'});
+ secs.forEach(function(s){if(s)no.observe(s)});
+}else{$$('.rv').forEach(function(e){e.classList.add('in')});$$('.beat').forEach(function(b){b.classList.add('on')})}
 })();
 </script>
 </body>
-                                                                                   </html>
+</html>

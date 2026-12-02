@@ -2,56 +2,76 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2624">
 <title>Smart Greenhouse 4.0 | A greenhouse that measures before it acts</title>
 <meta name="description" content="Smart Greenhouse 4.0 is a bench-scale greenhouse where an ESP32 reads ten sensors and drives six actuators in a feedback loop.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e2624'/%3E%3Cpath d='M32 52V30' stroke='%23b9e26a' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M32 36C32 24 24 17 13 17c0 12 8 20 19 19z' fill='%233f9b6b'/%3E%3Cpath d='M32 31c0-10 7-16 19-16 0 11-7 17-19 16z' fill='%23b9e26a'/%3E%3C/svg%3E">
 <style>
-:root{--ink:#0e2624;--ink2:#17413b;--leaf:#3f9b6b;--lime:#b9e26a;--sun:#ffb347;--sun2:#ff8a3d;--soil:#6b4a32;--cream:#f7f3e8;--paper:#fffdf6;--mut:#5b6f68;--sky1:#0e2a3a;--sky2:#5aa7c4;--line:rgba(14,38,36,.14);--r:22px}
+:root{--ink:#0e2624;--ink2:#17413b;--leaf:#3f9b6b;--leafd:#2b7a52;--lime:#b9e26a;--sun:#ffb347;--sun2:#ff8a3d;--soil:#6b4a32;--cream:#f7f3e8;--paper:#fffdf6;--mut:#5b6f68;--sky1:#0e2a3a;--sky2:#5aa7c4;--line:rgba(14,38,36,.14);--r:22px;--nav:60px;--sec:clamp(64px,9vw,104px);--gut:22px;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden}
-h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;line-height:1.12;margin:0 0 .5em;letter-spacing:-.01em}
-h2{font-size:clamp(2rem,5vw,3.3rem)}
-h3{font-size:1.35rem}
-p{margin:0 0 1em}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 12px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;line-height:1.14;margin:0 0 .5em;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(1.9rem,5vw,3rem);margin-bottom:.45em}
+h3{font-size:1.3rem}
+section.dark h3{color:#fff}
+p{margin:0 0 1em;max-width:68ch;text-wrap:pretty}
 a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-.eyebrow{font:700 .78rem/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--leaf);margin-bottom:14px;display:block}
-.tag{display:inline-block;font:700 .72rem/1 system-ui;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:rgba(255,179,71,.18);color:#a65a0b;border:1px solid rgba(255,138,61,.45)}
+button{touch-action:manipulation}
+main:focus{outline:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--gut)}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:fixed;left:12px;top:-64px;z-index:200;background:var(--lime);color:var(--ink);padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+section.dark :focus-visible,header.nav :focus-visible,.hero :focus-visible,.skip:focus-visible{outline-color:var(--lime)}
+.eyebrow{font:700 .78rem/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--leafd);margin-bottom:14px;display:block}
+.tag{display:inline-block;font:700 .74rem/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:rgba(255,179,71,.18);color:#94500a;border:1px solid rgba(255,138,61,.5)}
 .tag.g{background:rgba(63,155,107,.14);color:#25704a;border-color:rgba(63,155,107,.5)}
 #prog{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--lime),var(--sun));z-index:100}
-header.nav{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;justify-content:space-between;align-items:center;padding:12px 22px;background:rgba(14,38,36,.72);backdrop-filter:blur(10px);color:#fff}
-header.nav b{font-family:Georgia,serif;font-size:1.05rem}
-header.nav nav{display:flex;gap:6px;flex-wrap:wrap}
-header.nav a{text-decoration:none;font-size:.86rem;padding:6px 10px;border-radius:99px;opacity:.8}
-header.nav a:hover,header.nav a.on{background:rgba(255,255,255,.14);opacity:1}
+
+header.nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:90;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 var(--gut);background:rgba(14,38,36,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff}
+header.nav b{font-family:Georgia,serif;font-size:1.05rem;flex:none;white-space:nowrap}
+header.nav nav{position:relative;display:flex;gap:4px;flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+header.nav nav::-webkit-scrollbar{display:none}
+header.nav a{display:inline-flex;align-items:center;flex:none;min-height:36px;padding:0 12px;white-space:nowrap;text-decoration:none;font-size:.86rem;border-radius:99px;opacity:.85;transition:background .25s,opacity .25s}
+header.nav a:hover{background:rgba(255,255,255,.12);opacity:1}
+header.nav a.on{background:rgba(255,255,255,.16);opacity:1;box-shadow:inset 0 -2px 0 var(--lime)}
 /* HERO */
-.hero{position:relative;min-height:min(100vh,860px);color:#fff;display:flex;align-items:center;overflow:hidden;background:linear-gradient(180deg,#0b1d2e 0%,#1d4a63 45%,#e9a35e 100%);padding:110px 0 160px}
+.hero{position:relative;min-height:min(100vh,860px);min-height:min(100svh,860px);color:#fff;display:flex;align-items:center;overflow:hidden;background:linear-gradient(180deg,#0b1d2e 0%,#1d4a63 45%,#e9a35e 100%);padding:calc(var(--nav) + 50px) 0 160px}
+.hero .wrap{position:relative;z-index:2}
 .hero .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s infinite ease-in-out}
 @keyframes tw{50%{opacity:.15}}
-.hero h1{font-size:clamp(2.8rem,8vw,6rem);margin-bottom:.25em}
+.hero h1{font-size:clamp(2.35rem,8vw,6rem);margin:18px 0 .25em;overflow-wrap:break-word}
 .hero h1 em{font-style:italic;color:var(--lime)}
-.hero p.lead{font-size:clamp(1.1rem,2.3vw,1.45rem);max-width:640px;opacity:.95}
+.hero p.lead{font-size:clamp(1.1rem,2.3vw,1.45rem);max-width:640px;opacity:.97}
 .hero .chips{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0}
 .chip{padding:10px 16px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);font-weight:600;font-size:.95rem}
 .chip b{font-size:1.25rem;color:var(--lime);margin-right:4px}
-.hero .note{max-width:620px;font-size:.92rem;background:rgba(0,0,0,.28);border-left:4px solid var(--sun);padding:12px 16px;border-radius:8px}
+.hero .note{max-width:620px;font-size:.95rem;background:rgba(0,0,0,.32);border-left:4px solid var(--sun);padding:12px 16px;border-radius:8px}
 .hills{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:150px}
 .sunorb{position:absolute;right:9%;top:30%;width:min(26vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff3c4 0,#ffd27a 40%,rgba(255,179,71,0) 70%);animation:pulse 6s infinite ease-in-out}
 @keyframes pulse{50%{transform:scale(1.08)}}
-.scrollhint{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;opacity:.8;animation:bob 2s infinite}
+.scrollhint{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;opacity:.85;animation:bob 2s infinite}
 @keyframes bob{50%{transform:translate(-50%,8px)}}
-section{padding:96px 0;position:relative}
+section{padding:var(--sec) 0;position:relative}
+section.tight-b{padding-bottom:clamp(24px,4vw,40px)}
+section.tight-t{padding-top:clamp(24px,4vw,40px)}
 section.dark{background:var(--ink);color:#e9f3ee}
 section.dark .eyebrow{color:var(--lime)}
-.lede{font-size:1.2rem;max-width:720px;color:var(--mut)}
-section.dark .lede{color:#b5cbc2}
+.lede{font-size:clamp(1.05rem,2vw,1.2rem);max-width:62ch;color:var(--mut)}
+section.dark .lede{color:#b9cec5}
+.lede.mt{margin-top:30px}
+
 /* reveal */
-.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .rv.in{opacity:1;transform:none}
 .nojs .rv{opacity:1;transform:none}
 /* WHY */
 .why{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.why>*,.story>*,.lab>*,.trust>*,.dgrid>*{min-width:0}
+.sub{font-size:.95rem;color:var(--mut)}
 .cmp{background:var(--paper);border-radius:var(--r);border:1px solid var(--line);overflow:hidden;box-shadow:0 20px 40px -28px rgba(14,38,36,.5)}
 .cmp .row{display:grid;grid-template-columns:90px 1fr 1fr;border-top:1px solid var(--line);font-size:.92rem}
 .cmp .row:first-child{border-top:0;background:var(--ink);color:#fff;font-weight:700}
@@ -64,23 +84,23 @@ section.dark .lede{color:#b5cbc2}
 .cmp .row:first-child>div:first-child{color:#fff}
 .quote{font-family:Georgia,serif;font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.25;border-left:5px solid var(--sun);padding-left:20px;margin:0 0 24px}
 /* STORY */
-.story{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
-.stage{position:sticky;top:90px;border-radius:var(--r);overflow:hidden;background:#0c2230;box-shadow:0 30px 60px -30px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.12)}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-top:34px}
+.stage{position:sticky;top:calc(var(--nav) + 20px);border-radius:var(--r);overflow:hidden;background:#0c2230;box-shadow:0 30px 60px -30px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.12)}
 .stage svg{display:block;width:100%;height:auto}
 .beats{padding-bottom:30vh}
-.beat{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.35;transition:opacity .4s}
+.beat{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.4;transition:opacity .5s ease}
 .beat.on{opacity:1}
 .beat .n{font:700 .8rem system-ui;letter-spacing:.16em;color:var(--sun);text-transform:uppercase;margin-bottom:8px}
-.beat h3{font-size:clamp(1.7rem,3.4vw,2.4rem);color:#fff}
-.beat code,.eq{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(255,255,255,.1);padding:2px 8px;border-radius:6px;font-size:.95em;color:var(--lime)}
+.beat h3{font-size:clamp(1.55rem,3.4vw,2.4rem);color:#fff}
+.beat code,.eq{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(255,255,255,.1);padding:2px 8px;border-radius:6px;font-size:.95em;color:var(--lime);white-space:nowrap}
 /* stage states */
 #heat{opacity:0;transition:opacity .8s}
 #rays{transition:opacity .8s}
+
 #probe{opacity:.25;transition:opacity .5s}
 #cmpbox{opacity:0;transition:opacity .5s}
 #fanrot{transform-origin:742px 330px;transform-box:view-box}
 #vent{transform-origin:520px 130px;transition:transform 1.2s ease}
-#thermo{transition:height 1.6s ease,y 1.6s ease}
 .stage[data-s="1"] #heat,.stage[data-s="2"] #heat,.stage[data-s="3"] #heat{opacity:.9}
 .stage[data-s="2"] #probe,.stage[data-s="3"] #probe,.stage[data-s="4"] #probe{opacity:1}
 .stage[data-s="3"] #cmpbox{opacity:1}
@@ -94,187 +114,245 @@ section.dark .lede{color:#b5cbc2}
 .panel{background:#143b36;border:1px solid rgba(255,255,255,.12);border-radius:var(--r);padding:22px}
 .panel h3{color:#fff;font-size:1.1rem;margin-bottom:12px}
 .big{font:700 3.4rem/1 ui-monospace,Menlo,monospace;color:var(--lime)}
-.big small{font-size:1.2rem;color:#9fb9ae}
-.ctrl{margin:16px 0}
-.ctrl label{display:flex;justify-content:space-between;font-size:.9rem;color:#c9ddd3;margin-bottom:6px}
-input[type=range]{width:100%;accent-color:var(--sun)}
-.led{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.led span{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:.85rem;border:1px solid rgba(255,255,255,.12)}
+.big small{font-size:1.2rem;color:#a9c2b8}
+.ctrl{margin:12px 0}
+.ctrl label{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;color:#cfe1d8;margin-bottom:0}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;accent-color:var(--sun)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:rgba(255,255,255,.25)}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:rgba(255,255,255,.25)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:26px;height:26px;border-radius:50%;background:var(--sun);border:3px solid var(--ink)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--lime)}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--lime)}
+.led{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.led span{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:.88rem;border:1px solid rgba(255,255,255,.12)}
 .led span.on{background:rgba(185,226,106,.2);border-color:var(--lime);color:var(--lime)}
 #trace{width:100%;height:auto;display:block;background:#0c2a27;border-radius:14px}
-.fine{font-size:.82rem;color:#9fb9ae;margin-top:10px}
+
+.fine{font-size:.85rem;color:#a9c2b8;margin-top:10px}
+.fine.lt{color:var(--mut)}
 /* SENSORS */
 .zones{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 20px}
-.zbtn{border:1px solid var(--line);background:var(--paper);padding:10px 18px;border-radius:99px;font:600 .95rem system-ui;cursor:pointer;color:var(--ink)}
+.zbtn{min-height:44px;border:1px solid var(--line);background:var(--paper);padding:0 18px;border-radius:99px;font:600 .95rem system-ui;cursor:pointer;color:var(--ink);transition:background .25s,color .25s}
+.zbtn:hover{border-color:var(--ink)}
 .zbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.sc{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;position:relative;transition:transform .3s,opacity .3s,box-shadow .3s;cursor:pointer}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.sc{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;position:relative;transition:transform .45s var(--ease),opacity .6s ease,box-shadow .3s;cursor:pointer}
 .sc:hover{transform:translateY(-4px);box-shadow:0 18px 30px -22px rgba(14,38,36,.6)}
-.sc.dim{opacity:.22;transform:scale(.97)}
-.sc .no{position:absolute;top:14px;right:16px;font:700 2.2rem/1 Georgia,serif;color:rgba(14,38,36,.1)}
-.sc .z{font:700 .7rem system-ui;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
-.sc h3{font-size:1.15rem;margin-bottom:6px}
-.sc .unit{font:600 .85rem ui-monospace,monospace;color:#25704a;background:rgba(63,155,107,.12);padding:3px 8px;border-radius:6px;display:inline-block;margin:2px 4px 6px 0}
-.sc .more{max-height:0;overflow:hidden;transition:max-height .4s;font-size:.93rem;color:var(--mut)}
-.sc.open .more{max-height:140px}
-.sc p{font-size:.93rem;color:var(--mut);margin:.4em 0 0}
-.Z-air{color:#2a7fa8}.Z-plant{color:#2f8f4e}.Z-root{color:#8a5a3a}.Z-water{color:#1f6fa0}
-.watch{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
-.watch>div{background:var(--ink);color:#e6f1ec;border-radius:var(--r);padding:20px;font-size:.95rem}
+.sc.dim{opacity:.28;transform:scale(.97)}
+.sc .no{position:absolute;top:12px;right:16px;font:700 2.2rem/1 Georgia,serif;color:rgba(14,38,36,.1)}
+.sc .z{font:700 .74rem system-ui;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.sc h3{font-size:1.15rem;margin:0 0 6px;padding-right:34px}
+.sbtn{display:block;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;letter-spacing:inherit}
+.sbtn::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
+.sbtn:focus-visible{outline:none}
+.sbtn:focus-visible::after{outline:3px solid var(--ink);outline-offset:3px}
+.sc .sd{flex:1;font-size:.95rem;color:var(--mut);margin:.2em 0 0}
+.units{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sc .unit{font:600 .84rem/1.3 ui-monospace,monospace;color:#25704a;background:rgba(63,155,107,.12);padding:4px 8px;border-radius:6px;overflow-wrap:anywhere}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease;font-size:.95rem;color:var(--mut)}
+.more>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .35s}
+.mi{padding-top:10px}
+.sc.open .more{grid-template-rows:1fr}
+.sc.open .more>div{visibility:visible}
+.Z-air{color:#1f6a8f}.Z-plant{color:#23723d}.Z-root{color:#8a5a3a}.Z-water{color:#1f6fa0}
+.watch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
+.watch>div{background:var(--ink);color:#e6f1ec;border-radius:var(--r);padding:20px;font-size:.96rem}
 .watch b{color:var(--sun);display:block;margin-bottom:6px}
 /* ACT */
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0}
-.ac{perspective:900px;height:190px;cursor:pointer}
-.ac .in2{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:30px 0}
+
+.ac{display:grid;perspective:900px;min-height:176px;cursor:pointer;border-radius:var(--r)}
+.ac .in2{display:grid;transition:transform .6s var(--ease);transform-style:preserve-3d}
 .ac.f .in2{transform:rotateY(180deg)}
-.ac .fa,.ac .fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);padding:20px;display:flex;flex-direction:column;justify-content:center}
+.ac .fa,.ac .fb{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:var(--r);padding:20px;display:flex;flex-direction:column;justify-content:center}
 .ac .fa{background:#143b36;border:1px solid rgba(255,255,255,.12)}
 .ac .fb{background:var(--sun);color:var(--ink);transform:rotateY(180deg)}
 .ac .id{font:700 2rem Georgia,serif;color:var(--lime)}
 .ac .fb .id{color:var(--ink)}
 .ac h3{color:#fff;margin:0;font-size:1.15rem}
 .ac .fb h3{color:var(--ink)}
-.ac small{opacity:.8;font-size:.85rem;margin-top:6px}
-.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.ac small{display:block;opacity:.85;font-size:.88rem;margin-top:6px}
+.ac .fb small{opacity:1;font-size:.98rem}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .rule{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--r);padding:18px 20px}
-.rule .if{font:700 .72rem system-ui;letter-spacing:.14em;color:var(--sun);text-transform:uppercase}
+.rule .if{font:700 .74rem system-ui;letter-spacing:.14em;color:var(--sun);text-transform:uppercase}
 .rule p{margin:.35em 0 0}
-.lockbox{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.h3-rules{margin-top:40px}
+.lockbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
 .lock{border:2px dashed var(--sun);border-radius:var(--r);padding:18px 20px;background:rgba(255,179,71,.07)}
 .lock b{color:var(--sun)}
+.lock p{margin:.3em 0 0}
+.note2{margin-top:16px;color:#b9cec5}
 .pid{margin-top:16px;background:#0c2a27;border-radius:var(--r);padding:18px 20px;border:1px solid rgba(255,255,255,.12)}
-.pid svg{width:100%;max-width:700px;height:auto;display:block;margin:10px 0}
+.pid h3{margin:10px 0 0}
+.pid>p{color:#b9cec5;margin:.3em 0}
+.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}
+.pid svg{width:100%;min-width:560px;max-width:700px;height:auto;display:block}
 /* TRUST */
 .trust{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
 .cbox{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px}
 .toggle{display:inline-flex;background:var(--cream);border-radius:99px;padding:4px;margin-bottom:12px;border:1px solid var(--line)}
-.toggle button{border:0;background:none;padding:8px 16px;border-radius:99px;font:600 .9rem system-ui;cursor:pointer;color:var(--ink)}
+.toggle button{min-height:44px;border:0;background:none;padding:0 18px;border-radius:99px;font:600 .92rem system-ui;cursor:pointer;color:var(--ink);transition:background .25s,color .25s}
+
 .toggle button.on{background:var(--ink);color:#fff}
 #cal{width:100%;height:auto;display:block}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:30px 0}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:30px 0}
 .stp{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative}
-.stp i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--leaf);color:#fff;font:700 .9rem system-ui;font-style:normal;margin-bottom:8px}
-.stp b{display:block;font-size:.95rem;line-height:1.25;margin-bottom:4px}
-.stp span{font-size:.82rem;color:var(--mut)}
-.words{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 30px}
-.words div{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:.88rem;color:var(--mut)}
-.words b{display:block;color:var(--ink);margin-bottom:3px;font-size:.95rem}
+.stp i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--leafd);color:#fff;font:700 .9rem system-ui;font-style:normal;margin-bottom:8px}
+.stp b{display:block;font-size:.97rem;line-height:1.25;margin-bottom:4px}
+.stp span{font-size:.86rem;color:var(--mut)}
+.words{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 30px}
+.words div{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:.9rem;color:var(--mut)}
+.words b{display:block;color:var(--ink);margin-bottom:3px;font-size:.97rem}
 details.m{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin:8px 0;overflow:hidden}
-details.m summary{padding:14px 18px;cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
-details.m summary::after{content:"+";font-size:1.3rem;line-height:1;color:var(--leaf)}
+details.m summary{min-height:48px;padding:10px 18px;cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.m summary::-webkit-details-marker{display:none}
+details.m summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--leafd)}
 details.m[open] summary::after{content:"\2212"}
-details.m .bd{padding:0 18px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:.9rem;color:var(--mut)}
-details.m .bd b{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf);margin-bottom:2px}
+details.m .bd{padding:0 18px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:.92rem;color:var(--mut)}
+details.m .bd b{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--leafd);margin-bottom:2px}
 .stamp{display:inline-block;transform:rotate(-3deg);border:3px solid #b3541b;color:#b3541b;font:800 1rem Georgia,serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:8px;margin:10px 0 0}
 /* DASH */
 .dash{background:#071b19;border-radius:28px;padding:22px;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 80px -40px #000;margin-top:30px}
-.dtop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:.88rem;color:#9fc2b4;margin-bottom:16px}
+.dtop{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:.9rem;color:#a9cbbd;margin-bottom:16px}
 .dtop b{color:#fff}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#58e08a;margin-right:6px;animation:pulse2 1.6s infinite}
 @keyframes pulse2{50%{opacity:.3}}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.tile{background:#0f2f2b;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px}
-.tile small{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#8fb3a5}
-.tile .v{font:700 1.9rem/1.2 ui-monospace,Menlo,monospace;color:var(--lime)}
-.tile .v i{font-size:.9rem;font-style:normal;color:#9fc2b4;margin-left:4px}
-.tile em{font-size:.78rem;color:#8fb3a5;font-style:normal}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;background:#0f2f2b;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px}
+.tile small{display:block;font-size:.74rem;line-height:1.25;letter-spacing:.1em;text-transform:uppercase;color:#98bbad}
+.tile .v{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;margin:4px 0 2px;font:700 1.9rem/1.2 ui-monospace,Menlo,monospace;color:var(--lime)}
+.tile .v i{font-size:.9rem;font-style:normal;color:#a9cbbd;margin:0}
+.tile em{margin-top:auto;font-size:.8rem;color:#98bbad;font-style:normal}
 .dgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:12px}
-.dlist{background:#0f2f2b;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;font-size:.88rem;color:#cfe3da}
-.dlist div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.dlist{background:#0f2f2b;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;font-size:.9rem;color:#d3e6dd}
+
+.dlist div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.dlist div.al{display:block}
 .dlist div:last-child{border:0}
 .dlist b{font-weight:600;color:#fff}
-.on_{color:var(--lime)}.off_{color:#778f86}
+.dlist .dh{display:block;margin-bottom:6px;color:#a9cbbd;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase}
+.on_{color:var(--lime)}.off_{color:#8fa89f}
 .warn{color:var(--sun)}
 .path{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:24px;font-size:.95rem}
 .path span{background:var(--ink);color:#fff;padding:8px 14px;border-radius:99px}
-.path i{color:var(--leaf);font-style:normal;font-weight:700}
+.path i{color:var(--leafd);font-style:normal;font-weight:700}
 /* NEXT */
-.seeds{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+.seeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:30px}
 .seed{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
 .seed::before{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:rgba(185,226,106,.35)}
 .seed b{display:block;position:relative;margin-bottom:4px}
-.seed span{font-size:.88rem;color:var(--mut);position:relative}
-.outs{list-style:none;padding:0;margin:26px 0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.outs li{padding:14px 16px 14px 44px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;position:relative;font-size:.95rem}
+.seed span{font-size:.9rem;color:var(--mut);position:relative}
+.outs{list-style:none;padding:0;margin:26px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.outs li{padding:14px 16px 14px 44px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;position:relative;font-size:.96rem}
 .outs li::before{content:"";position:absolute;left:16px;top:18px;width:14px;height:14px;border-radius:50% 0 50% 0;background:var(--lime);transform:rotate(45deg)}
 .outs b{color:#fff}
-footer{background:#071b19;color:#9fc2b4;padding:40px 0;text-align:center;font-size:.9rem}
+footer{background:#071b19;color:#a9cbbd;padding:40px 0;text-align:center;font-size:.92rem}
 footer b{color:#fff}
-#top{position:fixed;right:16px;bottom:16px;width:46px;height:46px;border-radius:50%;border:0;background:var(--sun);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;z-index:95}
-#top.show{opacity:1;pointer-events:auto}
+#top{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;border:0;background:var(--sun);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s;z-index:95}
+#top.show{opacity:1;visibility:visible;pointer-events:auto}
+@media (max-width:1100px){header.nav b{display:none}}
 @media (max-width:900px){
- .why,.story,.lab,.trust,.lockbox,.dgrid{grid-template-columns:1fr}
- .stage{position:relative;top:0}
- .beats{padding-bottom:0}.beat{min-height:40vh}
- .acts,.rules,.outs{grid-template-columns:1fr 1fr}
- .steps{grid-template-columns:1fr 1fr}.words{grid-template-columns:1fr 1fr}
- .tiles{grid-template-columns:1fr 1fr}.seeds{grid-template-columns:1fr 1fr}.watch{grid-template-columns:1fr}
- details.m .bd{grid-template-columns:1fr}
- header.nav nav a{padding:5px 8px;font-size:.78rem}
- header.nav b{display:none}
+ .why,.lab,.trust,.lockbox,.dgrid{grid-template-columns:minmax(0,1fr)}
+ .story{display:block}
+ .stage{top:calc(var(--nav) + 8px);z-index:6;height:clamp(170px,32vh,280px);height:clamp(170px,32svh,280px)}
+ .stage svg{height:100%}
+ .stage text{font-size:22px}
+ #esp text{font-size:26px}
+
+ #cmpbox text{font-size:19px}
+ .beats{padding-bottom:0;margin-top:8px}
+ .beat{min-height:58vh;padding:20px 0}
+ .acts,.rules,.outs,.steps,.words,.tiles,.seeds{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .watch{grid-template-columns:minmax(0,1fr)}
+ details.m .bd{grid-template-columns:minmax(0,1fr)}
+ .tile small{min-height:2.5em}
+ header.nav{padding:0 12px}
+ header.nav nav{flex:1;padding:0 4px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 18px),transparent 100%)}
+ header.nav a{min-height:44px;padding:0 14px;font-size:.88rem}
 }
 @media (max-width:560px){
- section{padding:70px 0}
- .acts,.rules,.outs,.seeds,.steps,.words{grid-template-columns:1fr}
- .cmp .row{grid-template-columns:70px 1fr 1fr;font-size:.82rem}
+ :root{--gut:18px}
+ .acts,.rules,.outs,.seeds,.steps,.words{grid-template-columns:minmax(0,1fr)}
+ .cmp .row{grid-template-columns:1fr 1fr;font-size:.9rem}
+ .cmp .row>div:first-child{grid-column:1/-1;padding-bottom:0}
+ .cmp .row:first-child>div:first-child{display:none}
+ .cmp .row:first-child>div:first-child+div,.cmp .row:first-child>div{padding-top:12px}
  .big{font-size:2.6rem}
+ .panel{padding:18px}
+ .cbox,.pid{padding:16px}
+ .dash{padding:14px;border-radius:22px}
+ .tile{padding:12px}
+ .tile .v{font-size:1.5rem}
+ .chip{padding:8px 14px;font-size:.92rem}
+ .fine{font-size:.88rem}
+ .path span{padding:8px 12px;font-size:.9rem}
+ #cal text{font-size:14px}
+ .ac{min-height:150px}
 }
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
+
  *,*::before,*::after{animation:none!important;transition:none!important}
  .rv{opacity:1;transform:none}
 }
+@media(max-width:700px){.sunorb{top:5%;right:-34px;width:150px;opacity:.4}}
 </style>
 </head>
 <body class="nojs">
-<div id="prog"></div>
+<a class="skip" href="#main">Skip to content</a>
+<div id="prog" aria-hidden="true"></div>
 <header class="nav">
  <b>Smart Greenhouse 4.0</b>
- <nav id="nav">
+ <nav id="nav" aria-label="Sections">
   <a href="#top0">Start</a><a href="#why">Why</a><a href="#story">The loop</a><a href="#lab">Try it</a><a href="#sense">Sense</a><a href="#act">Act</a><a href="#trust">Trust</a><a href="#dash">Dashboard</a><a href="#next">Next</a>
  </nav>
 </header>
 
 <div class="hero" id="top0">
- <div class="stars" id="stars"></div>
- <div class="sunorb"></div>
- <div class="wrap" style="position:relative;z-index:2">
-  <h1 style="margin-top:18px">A greenhouse that<br><em>measures</em> before it acts.</h1>
+ <div class="stars" id="stars" aria-hidden="true"></div>
+ <div class="sunorb" aria-hidden="true"></div>
+ <div class="wrap">
+  <h1>A greenhouse that<br><em>measures</em> before it acts.</h1>
   <p class="lead">Smart Greenhouse 4.0 is a bench-scale greenhouse. An ESP32 listens to ten sensors, checks them against setpoints, and moves six actuators. Then it measures again to see if the move worked.</p>
   <div class="chips"><span class="chip"><b>10</b>measurement channels</span><span class="chip"><b>6</b>actuators</span><span class="chip"><b>1</b>feedback loop</span></div>
   <p class="note"><b>Note:</b> every drawing is a concept, and any number shown in a drawing is an illustrative example, not a result.</p>
  </div>
- <div class="scrollhint">Scroll</div>
+ <div class="scrollhint" aria-hidden="true">Scroll</div>
  <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 C240 20 420 130 700 70 S1180 10 1440 80 V150 H0Z" fill="#3f9b6b" opacity=".55"/><path d="M0 120 C300 60 520 140 820 100 S1250 70 1440 115 V150 H0Z" fill="#f7f3e8"/></svg>
 </div>
 
+<main id="main" tabindex="-1">
 <section id="why">
  <div class="wrap why">
   <div class="rv">
+
    <span class="eyebrow">Why a greenhouse</span>
    <p class="quote">A controller can only act on what it measures.</p>
    <p class="lede">Plants respond to air temperature, humidity, light, CO&#8322; and the conditions around their roots. A biased humidity reading triggers misting nobody needs. A drifting soil probe over- or under-waters the crop. So this project treats the measurement system itself as the subject: its accuracy, calibration, repeatability, response and error.</p>
    <p><span class="tag g">Six objectives</span></p>
-   <p style="font-size:.95rem;color:var(--mut)">Monitor continuously &middot; measure accurately &middot; control automatically &middot; integrate different sensor types &middot; evaluate performance &middot; demonstrate closed-loop control on a real process.</p>
+   <p class="sub">Monitor continuously &middot; measure accurately &middot; control automatically &middot; integrate different sensor types &middot; evaluate performance &middot; demonstrate closed-loop control on a real process.</p>
   </div>
-  <div class="cmp rv">
-   <div class="row"><div></div><div>Conventional</div><div>Smart Greenhouse 4.0</div></div>
-   <div class="row"><div>Watching</div><div>Manual, occasional readings</div><div>Continuous sampling of 10 channels</div></div>
-   <div class="row"><div>Deciding</div><div>Experience and fixed schedules</div><div>Live data against setpoints</div></div>
-   <div class="row"><div>Water</div><div>By hand or on a timer</div><div>Triggered by soil moisture, verified by flow</div></div>
-   <div class="row"><div>Climate</div><div>Vents opened by hand</div><div>Fan, vent and mist in a feedback loop</div></div>
-   <div class="row"><div>Memory</div><div>Paper notes, if any</div><div>Time-stamped digital log</div></div>
-   <div class="row"><div>Faults</div><div>Noticed late, after crop damage</div><div>Alarms for out-of-range or implausible readings</div></div>
+  <div class="cmp rv" role="table" aria-label="Conventional greenhouse compared with Smart Greenhouse 4.0">
+   <div class="row" role="row"><div role="columnheader"><span class="sr">Aspect</span></div><div role="columnheader">Conventional</div><div role="columnheader">Smart Greenhouse 4.0</div></div>
+   <div class="row" role="row"><div role="rowheader">Watching</div><div role="cell">Manual, occasional readings</div><div role="cell">Continuous sampling of 10 channels</div></div>
+   <div class="row" role="row"><div role="rowheader">Deciding</div><div role="cell">Experience and fixed schedules</div><div role="cell">Live data against setpoints</div></div>
+   <div class="row" role="row"><div role="rowheader">Water</div><div role="cell">By hand or on a timer</div><div role="cell">Triggered by soil moisture, verified by flow</div></div>
+   <div class="row" role="row"><div role="rowheader">Climate</div><div role="cell">Vents opened by hand</div><div role="cell">Fan, vent and mist in a feedback loop</div></div>
+   <div class="row" role="row"><div role="rowheader">Memory</div><div role="cell">Paper notes, if any</div><div role="cell">Time-stamped digital log</div></div>
+   <div class="row" role="row"><div role="rowheader">Faults</div><div role="cell">Noticed late, after crop damage</div><div role="cell">Alarms for out-of-range or implausible readings</div></div>
   </div>
  </div>
 </section>
 
-<section id="story" class="dark" style="padding-bottom:40px">
+<section id="story" class="dark tight-b">
  <div class="wrap">
   <span class="eyebrow">The loop, in one afternoon</span>
   <h2>Measure. Compare. Act. Verify.</h2>
-  <p class="lede">Scroll through the four beats. The drawing on the left follows along. (A concept drawing, not to scale.)</p>
-  <div class="story" style="margin-top:34px">
+  <p class="lede">Scroll through the four beats. The drawing follows along. (A concept drawing, not to scale.)</p>
+  <div class="story">
    <div class="stage" id="stage" data-s="0">
     <svg viewBox="0 0 800 560" role="img" aria-label="Concept drawing of the greenhouse reacting to heat: sensor reads, controller compares, fan and vent act, temperature falls">
      <defs>
@@ -283,6 +361,7 @@ footer b{color:#fff}
      </defs>
      <rect width="800" height="560" fill="url(#sk)"/>
      <g id="rays"><circle cx="110" cy="90" r="46" fill="#ffd27a"/><circle cx="110" cy="90" r="70" fill="#ffd27a" opacity=".25"/>
+
       <g stroke="#ffd27a" stroke-width="5" stroke-linecap="round"><path d="M110 12v-0M40 90H20M200 90h20M60 40l-14-14M160 40l14-14"/></g></g>
      <path d="M150 140 L420 150" stroke="#ffd27a" stroke-width="3" stroke-dasharray="6 8" opacity=".6"/>
      <rect x="0" y="470" width="800" height="90" fill="#6b4a32"/><rect x="0" y="470" width="800" height="12" fill="#3f9b6b"/>
@@ -301,12 +380,12 @@ footer b{color:#fff}
       <text x="500" y="195" fill="#b9e26a" font-size="18" font-family="ui-monospace,monospace">SHT3x</text></g>
      <!-- ESP32 -->
      <g id="esp"><rect x="240" y="170" width="120" height="64" rx="10" fill="#0e2624" stroke="#b9e26a" stroke-width="3"/><text x="300" y="208" text-anchor="middle" fill="#fff" font-size="22" font-weight="700" font-family="system-ui">ESP32</text></g>
-     <g id="cmpbox"><rect x="236" y="244" width="190" height="52" rx="10" fill="#ffb347"/><text x="331" y="276" text-anchor="middle" fill="#0e2624" font-size="20" font-weight="700" font-family="ui-monospace,monospace">e = Tmeas &#8722; Tset &gt; 0</text></g>
+     <g id="cmpbox"><rect x="236" y="244" width="244" height="52" rx="10" fill="#ffb347"/><text x="358" y="276" text-anchor="middle" fill="#0e2624" font-size="18" font-weight="700" font-family="ui-monospace,monospace">e = Tmeas &#8722; Tset &gt; 0</text></g>
      <!-- fan -->
      <circle cx="742" cy="330" r="46" fill="#0e2624" stroke="#e9f3ee" stroke-width="4"/>
      <g id="fanrot"><g fill="#b9e26a"><path d="M742 330 l-6 -40 a40 40 0 0 1 12 0z"/><path d="M742 330 l40 6 a40 40 0 0 1 0 12z" transform="rotate(0)"/><path d="M742 330 l6 40 a40 40 0 0 1 -12 0z"/><path d="M742 330 l-40 -6 a40 40 0 0 1 0 -12z"/></g></g>
      <circle cx="742" cy="330" r="7" fill="#fff"/>
-     <text x="742" y="400" text-anchor="middle" fill="#e9f3ee" font-size="16" font-family="system-ui">Exhaust fan</text>
+     <text x="730" y="400" text-anchor="middle" fill="#e9f3ee" font-size="16" font-family="system-ui">Exhaust fan</text>
      <text x="560" y="96" fill="#ffd27a" font-size="16" font-family="system-ui">Roof vent</text>
     </svg>
    </div>
@@ -315,12 +394,13 @@ footer b{color:#fff}
     <div class="beat" data-s="2"><div class="n">02 &middot; Measure</div><h3>The air sensor reads it.</h3><p>The SHT3x temperature and humidity sensor sits in a shield. Its reading is filtered and corrected by the calibration, so the controller trusts a clean number, not raw counts.</p></div>
     <div class="beat" data-s="3"><div class="n">03 &middot; Compare</div><h3>The error turns positive.</h3><p>The ESP32 computes <code>e = Tmeas &#8722; Tset</code>. It is positive, so the air is warmer than wanted. The fan starts and the vent begins to open.</p></div>
     <div class="beat" data-s="4"><div class="n">04 &middot; Act &amp; verify</div><h3>Fan speed rises. The vent opens. Then it measures again.</h3><p>Fan speed comes from a PWM signal and the vent from a servo. The next readings confirm the temperature is falling, and the loop repeats every sampling cycle. That last step is what makes it feedback.</p></div>
+
    </div>
   </div>
  </div>
 </section>
 
-<section id="lab" class="dark" style="padding-top:40px">
+<section id="lab" class="dark tight-t">
  <div class="wrap">
   <span class="eyebrow">Play with the idea</span>
   <h2>Try the thermostat logic.</h2>
@@ -334,10 +414,11 @@ footer b{color:#fff}
    <div class="panel">
     <div class="big"><span id="tv">24.0</span><small> &deg;C</small></div>
     <div class="fine" style="margin:4px 0 0">toy air temperature</div>
-    <div class="ctrl"><label><span>Sun strength</span><span id="sv">40</span></label><input id="sun" type="range" min="0" max="100" value="40"></div>
-    <div class="ctrl"><label><span>Setpoint Tset</span><span id="stv">25.0 &deg;C</span></label><input id="tset" type="range" min="20" max="30" step="0.5" value="25"></div>
-    <div class="ctrl"><label><span>Deadband &Delta;T</span><span id="dv">1.0 &deg;C</span></label><input id="db" type="range" min="0.5" max="3" step="0.5" value="1"></div>
+    <div class="ctrl"><label for="sun"><span>Sun strength</span><span id="sv">40</span></label><input id="sun" type="range" min="0" max="100" value="40" aria-label="Sun strength"></div>
+    <div class="ctrl"><label for="tset"><span>Setpoint Tset</span><span id="stv">25.0 &deg;C</span></label><input id="tset" type="range" min="20" max="30" step="0.5" value="25" aria-label="Setpoint Tset in degrees Celsius"></div>
+    <div class="ctrl"><label for="db"><span>Deadband &Delta;T</span><span id="dv">1.0 &deg;C</span></label><input id="db" type="range" min="0.5" max="3" step="0.5" value="1" aria-label="Deadband in degrees Celsius"></div>
     <div class="led"><span id="lf">Fan A1 &middot; off</span><span id="lv">Vent A2 &middot; closed</span></div>
+    <p class="sr" id="lstat" role="status" aria-live="polite"></p>
    </div>
   </div>
  </div>
@@ -346,12 +427,14 @@ footer b{color:#fff}
 <section id="sense">
  <div class="wrap">
   <span class="eyebrow">Ten ways to listen</span>
+
   <h2>Every variable gets its own sensor.</h2>
   <p class="lede">Ten channels across four zones: air, plant, root zone and water. They talk to the ESP32 in different ways (I&sup2;C, UART, 1-Wire, analog and pulses), which is part of the challenge. Tap a card for its job. Exact models will be confirmed from datasheets before anything is bought.</p>
-  <div class="zones" id="zones"><button class="zbtn on" data-z="all">All ten</button><button class="zbtn" data-z="air">Air</button><button class="zbtn" data-z="plant">Plant</button><button class="zbtn" data-z="root">Root zone</button><button class="zbtn" data-z="water">Water</button></div>
+  <div class="zones" id="zones" role="group" aria-label="Filter sensors by zone"><button type="button" class="zbtn on" data-z="all" aria-pressed="true">All ten</button><button type="button" class="zbtn" data-z="air" aria-pressed="false">Air</button><button type="button" class="zbtn" data-z="plant" aria-pressed="false">Plant</button><button type="button" class="zbtn" data-z="root" aria-pressed="false">Root zone</button><button type="button" class="zbtn" data-z="water" aria-pressed="false">Water</button></div>
+  <p class="sr" id="zstat" role="status" aria-live="polite"></p>
   <div class="sgrid" id="sgrid"></div>
   <div class="watch rv">
-   <div><b>The ADC is not linear</b>The ESP32's built-in ADC deviates near the ends of its range, so analog channels will be calibrated against references instead of trusting raw counts.</div>
+   <div><b>The ADC is not linear</b>The ESP32&rsquo;s built-in ADC deviates near the ends of its range, so analog channels will be calibrated against references instead of trusting raw counts.</div>
    <div><b>Probes can disturb each other</b>Two powered probes (pH and EC) in the same moist soil can interfere. They will be read one at a time or electrically isolated.</div>
    <div><b>Soil changes the reading</b>A capacitive moisture signal depends on the soil. It becomes % VWC only after calibration against gravimetric samples, with a curve for the actual growing medium.</div>
   </div>
@@ -364,7 +447,7 @@ footer b{color:#fff}
   <h2>From decision to physical action.</h2>
   <p class="lede">Simple actuators do the work. Tap a card to flip it and see how the ESP32 drives it.</p>
   <div class="acts" id="acts"></div>
-  <h3 style="color:#fff;margin-top:40px">The rules it follows</h3>
+  <h3 class="h3-rules">The rules it follows</h3>
   <div class="rules">
    <div class="rule rv"><div class="if">If temperature</div><p>is above the setpoint plus a deadband, start ventilation: the fan speed rises with the error and the vent opens. Stop when it falls below the setpoint.</p></div>
    <div class="rule rv"><div class="if">If soil moisture</div><p>drops below its minimum, irrigate until it reaches the target or the flow sensor reports the planned volume.</p></div>
@@ -372,25 +455,28 @@ footer b{color:#fff}
    <div class="rule rv"><div class="if">If humidity</div><p>leaves its band: too high, ventilate. Too low, short pulses of mist.</p></div>
   </div>
   <div class="lockbox">
-   <div class="lock rv"><b>Interlock 1</b><p style="margin:.3em 0 0">The pump is blocked when the tank level is low, so it never runs dry.</p></div>
-   <div class="lock rv"><b>Interlock 2</b><p style="margin:.3em 0 0">Irrigation stops if the flow sensor reads no flow. Measurements guard the actuators.</p></div>
+   <div class="lock rv"><b>Interlock 1</b><p>The pump is blocked when the tank level is low, so it never runs dry.</p></div>
+   <div class="lock rv"><b>Interlock 2</b><p>Irrigation stops if the flow sensor reads no flow. Measurements guard the actuators.</p></div>
   </div>
-  <p style="margin-top:16px;color:#b5cbc2">Threshold on/off control with a deadband is the plan for irrigation, lighting and misting, where slow switching is fine.</p>
+  <p class="note2">Threshold on/off control with a deadband is the plan for irrigation, lighting and misting, where slow switching is fine.</p>
   <div class="pid rv">
+
    <span class="tag">To investigate</span>
-   <h3 style="color:#fff;margin:10px 0 0">PID for air temperature</h3>
-   <p style="color:#b5cbc2;margin:.3em 0">Fan speed as a smooth, continuous output instead of on/off. Gains would be tuned experimentally, none are chosen yet.</p>
+   <h3>PID for air temperature</h3>
+   <p>Fan speed as a smooth, continuous output instead of on/off. Gains would be tuned experimentally, none are chosen yet.</p>
+   <div class="scrollx" tabindex="0" role="region" aria-label="PID block diagram, scrolls sideways on small screens">
    <svg viewBox="0 0 700 150" role="img" aria-label="Block diagram: setpoint minus measured gives error into a PID controller, then fan PWM, then greenhouse air, with a feedback line from the SHT3x sensor">
     <g font-family="system-ui" font-size="15" fill="#fff"><text x="6" y="58">Tset</text>
      <circle cx="92" cy="54" r="16" fill="none" stroke="#b9e26a" stroke-width="2.5"/><text x="86" y="59">&#8722;</text>
      <path d="M30 54H76M108 54H150" stroke="#b9e26a" stroke-width="2.5"/><text x="118" y="44">e</text>
-     <rect x="150" y="22" width="150" height="64" rx="10" fill="#143b36" stroke="#ffb347" stroke-width="2.5"/><text x="225" y="50" text-anchor="middle" font-weight="700">PID</text><text x="225" y="72" text-anchor="middle" font-size="13" fill="#b5cbc2">Kp &middot; Ki &middot; Kd</text>
+     <rect x="150" y="22" width="150" height="64" rx="10" fill="#143b36" stroke="#ffb347" stroke-width="2.5"/><text x="225" y="50" text-anchor="middle" font-weight="700">PID</text><text x="225" y="72" text-anchor="middle" font-size="13" fill="#b9cec5">Kp &middot; Ki &middot; Kd</text>
      <path d="M300 54H350" stroke="#b9e26a" stroke-width="2.5"/><text x="312" y="44">u(t)</text>
-     <rect x="350" y="22" width="130" height="64" rx="10" fill="#143b36" stroke="#b9e26a" stroke-width="2.5"/><text x="415" y="50" text-anchor="middle">Fan PWM</text><text x="415" y="70" text-anchor="middle" font-size="13" fill="#b5cbc2">+ roof vent</text>
+     <rect x="350" y="22" width="130" height="64" rx="10" fill="#143b36" stroke="#b9e26a" stroke-width="2.5"/><text x="415" y="50" text-anchor="middle">Fan PWM</text><text x="415" y="70" text-anchor="middle" font-size="13" fill="#b9cec5">+ roof vent</text>
      <path d="M480 54H530" stroke="#b9e26a" stroke-width="2.5"/>
-     <rect x="530" y="22" width="150" height="64" rx="10" fill="#1f5a45" stroke="#b9e26a" stroke-width="2.5"/><text x="605" y="50" text-anchor="middle">Greenhouse</text><text x="605" y="70" text-anchor="middle" font-size="13" fill="#b5cbc2">air temperature</text>
+     <rect x="530" y="22" width="150" height="64" rx="10" fill="#1f5a45" stroke="#b9e26a" stroke-width="2.5"/><text x="605" y="50" text-anchor="middle">Greenhouse</text><text x="605" y="70" text-anchor="middle" font-size="13" fill="#b9cec5">air temperature</text>
      <path d="M605 86V128H92V70" fill="none" stroke="#ffb347" stroke-width="2.5" stroke-dasharray="6 6"/><text x="250" y="122" fill="#ffb347">T measured (SHT3x, filtered and calibrated)</text></g>
    </svg>
+   </div>
   </div>
  </div>
 </section>
@@ -406,9 +492,10 @@ footer b{color:#fff}
     <span class="stamp">Test plan &middot; no results yet</span>
    </div>
    <div class="cbox rv">
-    <div class="toggle"><button class="on" data-m="raw">Raw reading</button><button data-m="fix">After correction</button></div>
+    <div class="toggle" role="group" aria-label="Show raw reading or corrected reading"><button type="button" class="on" data-m="raw" aria-pressed="true">Raw reading</button><button type="button" data-m="fix" aria-pressed="false">After correction</button></div>
+
     <svg id="cal" viewBox="0 0 420 300" role="img" aria-label="Illustrative scatter of sensor reading against reference with a fitted line"></svg>
-    <p class="fine" style="color:var(--mut)"><b>Illustrative example, not experimental data.</b> Points are drawn by hand to show what a fit y = a&middot;x + b does.</p>
+    <p class="fine lt"><b>Illustrative example, not experimental data.</b> Points are drawn by hand to show what a fit y = a&middot;x + b does.</p>
    </div>
   </div>
   <div class="steps rv">
@@ -430,7 +517,7 @@ footer b{color:#fff}
   </div>
   <h3>The planned evaluation matrix</h3>
   <div id="matrix"></div>
-  <p class="fine" style="color:var(--mut);margin-top:12px">Gravimetric moisture: &theta;<sub>g</sub> = (m<sub>wet</sub> &minus; m<sub>dry</sub>) / m<sub>dry</sub>. Flow meter: K = pulses per litre.</p>
+  <p class="fine lt" style="margin-top:12px">Gravimetric moisture: &theta;<sub>g</sub> = (m<sub>wet</sub> &minus; m<sub>dry</sub>) / m<sub>dry</sub>. Flow meter: K = pulses per litre.</p>
  </div>
 </section>
 
@@ -439,8 +526,9 @@ footer b{color:#fff}
   <span class="eyebrow">A window onto it</span>
   <h2>The dashboard, as a concept.</h2>
   <p class="lede">The ESP32 is planned to serve a live page over Wi-Fi: live values, trends, actuator states and alarms, with CSV export for analysis.</p>
-  <div class="dash rv">
-   <div class="dtop"><span><span class="dot"></span><b>SG 4.0 &middot; Greenhouse Monitor</b> &middot; ESP32 node &middot; Wi-Fi</span><span class="tag">Concept design &middot; sample values for layout only</span></div>
+
+  <div class="dash rv" role="group" aria-label="Concept dashboard with sample values">
+   <div class="dtop"><span><span class="dot" aria-hidden="true"></span><b>SG 4.0 &middot; Greenhouse Monitor</b> &middot; ESP32 node &middot; Wi-Fi</span><span class="tag">Concept design &middot; sample values for layout only</span></div>
    <div class="tiles">
     <div class="tile"><small>Air temperature</small><div class="v">24.6<i>&deg;C</i></div><em>setpoint 25.0</em></div>
     <div class="tile"><small>Relative humidity</small><div class="v">68<i>%RH</i></div><em>band 60&ndash;75</em></div>
@@ -453,13 +541,13 @@ footer b{color:#fff}
     <div class="tile"><small>Irrigation flow</small><div class="v">0.00<i>L/min</i></div><em>last cycle 1.2 L</em></div>
    </div>
    <div class="dgrid">
-    <div class="dlist"><b style="display:block;margin-bottom:6px;color:#9fc2b4;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase">Actuator status (sample)</b>
+    <div class="dlist"><b class="dh">Actuator status (sample)</b>
      <div><b>A1 Exhaust fan</b><span class="on_">ON &middot; 55 %</span></div><div><b>A2 Roof vent</b><span class="on_">30&deg; open</span></div><div><b>A3 Water pump</b><span class="off_">OFF</span></div><div><b>A4 Solenoid valve</b><span class="off_">CLOSED</span></div><div><b>A5 Grow light</b><span class="on_">ON &middot; 80 %</span></div><div><b>A6 Mist system</b><span class="off_">OFF</span></div></div>
-    <div class="dlist"><b style="display:block;margin-bottom:6px;color:#9fc2b4;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase">Sensor alarms (sample)</b>
-     <div class="warn">pH probe &middot; recalibration due<br>last buffer check 30 days ago</div><div class="warn">EC reading unstable<br>high scatter, check probe contact</div><div class="on_">Irrigation cycle complete<br>volume confirmed by flow sensor</div></div>
+    <div class="dlist"><b class="dh">Sensor alarms (sample)</b>
+     <div class="al warn">pH probe &middot; recalibration due<br>last buffer check 30 days ago</div><div class="al warn">EC reading unstable<br>high scatter, check probe contact</div><div class="al on_">Irrigation cycle complete<br>volume confirmed by flow sensor</div></div>
    </div>
   </div>
-  <div class="path rv"><span>10 sensors</span><i>&rarr;</i><span>ESP32: sample, filter, calibrate</span><i>&rarr;</i><span>Time-stamped log</span><i>&rarr;</i><span>Wi-Fi web page</span><i>&rarr;</i><span>CSV export</span></div>
+  <div class="path rv"><span>10 sensors</span><i aria-hidden="true">&rarr;</i><span>ESP32: sample, filter, calibrate</span><i aria-hidden="true">&rarr;</i><span>Time-stamped log</span><i aria-hidden="true">&rarr;</i><span>Wi-Fi web page</span><i aria-hidden="true">&rarr;</i><span>CSV export</span></div>
  </div>
 </section>
 
@@ -471,6 +559,7 @@ footer b{color:#fff}
   <div class="seeds">
    <div class="seed rv"><b>Sensor fault detection</b><span>Flag stuck, out-of-range or implausible readings using range and rate-of-change checks.</span></div>
    <div class="seed rv"><b>Data filtering</b><span>Moving average, median and Kalman filters before control decisions.</span></div>
+
    <div class="seed rv"><b>Sensor fusion</b><span>Combine air temperature, RH and leaf temperature into derived indicators such as vapour pressure deficit.</span></div>
    <div class="seed rv"><b>Fuzzy logic control</b><span>Rule-based control for coupled variables, such as temperature and humidity together.</span></div>
    <div class="seed rv"><b>Predictive irrigation</b><span>Use soil-moisture trends to water before the crop reaches stress.</span></div>
@@ -480,7 +569,7 @@ footer b{color:#fff}
  </div>
 </section>
 
-<section class="dark" style="padding:80px 0">
+<section class="dark">
  <div class="wrap">
   <span class="eyebrow">If it works</span>
   <h2>What the finished project should deliver.</h2>
@@ -493,18 +582,21 @@ footer b{color:#fff}
    <li><b>Error analysis.</b> Percentage error, repeatability, resolution, response time and drift.</li>
    <li><b>A feedback demo.</b> Disturbance, then measurement, then correction on a real process.</li>
   </ul>
-  <p class="lede" style="margin-top:30px">Smart Greenhouse 4.0 brings the main ideas of Measurement and Instrumentation into one system: sensing physical quantities, conditioning and acquiring signals, calibrating against references, quantifying error, and using the results to close a control loop. Agriculture is a good test case because plant growth depends on several variables that interact and change through the day. Reliable measurement is the foundation of automatic control.</p>
+  <p class="lede mt">Smart Greenhouse 4.0 brings the main ideas of Measurement and Instrumentation into one system: sensing physical quantities, conditioning and acquiring signals, calibrating against references, quantifying error, and using the results to close a control loop. Agriculture is a good test case because plant growth depends on several variables that interact and change through the day. Reliable measurement is the foundation of automatic control.</p>
  </div>
 </section>
+</main>
 
-<footer><div class="wrap"><b>Smart Greenhouse 4.0</b> &middot; Smart Greenhouse Project<br>Mechatronics Engineering Department &middot; Measurement and Instrumentation<br><span style="opacity:.8">All drawings are concepts and all values shown are illustrative.</span></div></footer>
+<footer><div class="wrap"><b>Smart Greenhouse 4.0</b> &middot; Smart Greenhouse Project<br>Mechatronics Engineering Department &middot; Measurement and Instrumentation<br><span style="opacity:.85">All drawings are concepts and all values shown are illustrative.</span></div></footer>
 <button id="top" type="button" aria-label="Back to top">&#8593;</button>
 
 <script>
 (function(){
+
 document.body.classList.remove('nojs');
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var $=function(s,c){return (c||document).querySelector(s)},$$=function(s,c){return [].slice.call((c||document).querySelectorAll(s))};
+if(reduce){var ss=$('#stage svg');if(ss&&ss.pauseAnimations)ss.pauseAnimations()}
 /* stars */
 var st=$('#stars');for(var i=0;i<46;i++){var d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.top=Math.random()*55+'%';d.style.animationDelay=(Math.random()*3)+'s';st.appendChild(d)}
 /* data */
@@ -520,60 +612,81 @@ var S=[
 ['9','Tank water level','water','Irrigation tank level','cm &middot; % full','Digital / analog','Low-water alarm. Prevents pump dry-running. Ultrasonic or float type.'],
 ['10','Flow sensor','water','Irrigation water flow rate and total volume','L/min &middot; L','Pulse train','Confirms water actually reaches the plants. Hall-effect turbine.']];
 var ZN={air:'Air',plant:'Plant',root:'Root zone',water:'Water'};
-var g=$('#sgrid');S.forEach(function(s){var c=document.createElement('div');c.className='sc rv';c.dataset.z=s[2];
-c.innerHTML='<span class="no">'+s[0]+'</span><div class="z Z-'+s[2]+'">'+ZN[s[2]]+'</div><h3>'+s[1]+'</h3><p>'+s[3]+'</p><span class="unit">'+s[4]+'</span><span class="unit">'+s[5]+'</span><div class="more">'+s[6]+'</div>';
-c.addEventListener('click',function(){c.classList.toggle('open')});g.appendChild(c)});
-$$('.zbtn').forEach(function(b){b.addEventListener('click',function(){$$('.zbtn').forEach(function(x){x.classList.remove('on')});b.classList.add('on');var z=b.dataset.z;$$('.sc').forEach(function(c){c.classList.toggle('dim',z!=='all'&&c.dataset.z!==z)})})});
+var g=$('#sgrid');S.forEach(function(s){var c=document.createElement('article');c.className='sc rv';c.dataset.z=s[2];var id='sm'+s[0];
+c.innerHTML='<span class="no" aria-hidden="true">'+s[0]+'</span><div class="z Z-'+s[2]+'">'+ZN[s[2]]+'</div><h3><button type="button" class="sbtn" aria-expanded="false" aria-controls="'+id+'">'+s[1]+'</button></h3><p class="sd">'+s[3]+'</p><div class="units"><span class="unit">'+s[4]+'</span><span class="unit">'+s[5]+'</span></div><div class="more" id="'+id+'"><div><div class="mi">'+s[6]+'</div></div></div>';
+var btn=$('.sbtn',c);btn.addEventListener('click',function(){var o=c.classList.toggle('open');btn.setAttribute('aria-expanded',o?'true':'false')});g.appendChild(c)});
+var zstat=$('#zstat');
+$$('.zbtn').forEach(function(b){b.addEventListener('click',function(){$$('.zbtn').forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');var z=b.dataset.z,n=0;
+$$('.sc').forEach(function(c){var dim=z!=='all'&&c.dataset.z!==z;c.classList.toggle('dim',dim);if(dim){c.setAttribute('inert','')}else{c.removeAttribute('inert');n++}});
+zstat.textContent='Showing '+n+' of '+S.length+' sensors'})});
 var A=[['A1','DC exhaust fan','Removes warm, humid air','PWM speed control through a MOSFET.'],['A2','Roof vent servo','Sets the window opening angle','Position set by a PWM signal.'],['A3','Mini water pump','Delivers tank water to the beds','Switched with a relay or a MOSFET.'],['A4','Solenoid valve','Opens or closes the irrigation line','Relay with a flyback diode.'],['A5','LED grow light','Supplementary lighting','PWM dimming through a MOSFET.'],['A6','Mist / cooling','Raises humidity, evaporative cooling','Switched with a relay.']];
-var ac=$('#acts');A.forEach(function(a){var c=document.createElement('div');c.className='ac rv';c.innerHTML='<div class="in2"><div class="fa"><div class="id">'+a[0]+'</div><h3>'+a[1]+'</h3><small>'+a[2]+'</small></div><div class="fb"><div class="id">'+a[0]+'</div><h3>How it is driven</h3><small style="opacity:1;font-size:.95rem">'+a[3]+'</small></div></div>';c.addEventListener('click',function(){c.classList.toggle('f')});ac.appendChild(c)});
+var ac=$('#acts');A.forEach(function(a){var c=document.createElement('div');c.className='ac rv';c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-pressed','false');
+var front=a[0]+', '+a[1]+'. '+a[2]+'. Press to see how it is driven.',back=a[0]+', how it is driven: '+a[3]+' Press to flip back.';
+c.setAttribute('aria-label',front);
+c.innerHTML='<div class="in2"><div class="fa"><div class="id">'+a[0]+'</div><h3>'+a[1]+'</h3><small>'+a[2]+'</small></div><div class="fb"><div class="id">'+a[0]+'</div><h3>How it is driven</h3><small>'+a[3]+'</small></div></div>';
+function flip(){var f=c.classList.toggle('f');c.setAttribute('aria-pressed',f?'true':'false');c.setAttribute('aria-label',f?back:front)}
+
+c.addEventListener('click',flip);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Spacebar'){e.preventDefault();flip()}});ac.appendChild(c)});
 var M=[['Air temperature','Reference thermometer in the same shaded enclosure','Several stable temperatures across the operating range','%E, &sigma;, &tau;, drift'],['Relative humidity','Saturated-salt reference chambers','Two or more known humidity levels','%E, &sigma;, response time'],['Soil moisture','Gravimetric (oven-dry) samples','Dry to saturated, several levels','Calibration curve, %E'],['Soil pH','Standard buffers 4.00 / 7.00 / 10.00','Three points, repeated over weeks','Slope, offset, drift'],['Flow rate','Known volume in a graduated cylinder','Several pump flow rates','K-factor, &sigma;, %E'],['CO&#8322;','Outdoor fresh-air baseline','Baseline plus step changes','Offset, t<sub>90</sub>, drift']];
 var mx=$('#matrix');M.forEach(function(m,i){var d=document.createElement('details');d.className='m';if(i===0)d.open=true;d.innerHTML='<summary>'+m[0]+'</summary><div class="bd"><div><b>Reference method</b>'+m[1]+'</div><div><b>Test points</b>'+m[2]+'</div><div><b>Metrics to report</b>'+m[3]+'</div></div>';mx.appendChild(d)});
 /* calibration scatter (illustrative, hand-made) */
-var cal=$('#cal'),P=[[30,236],[70,208],[110,168],[150,150],[190,110],[230,96],[270,64],[310,42]],raw=P;
-var fix=P.map(function(p,i){var ideal=[30,70,110,150,190,230,270,310][i];return [p[0],300-(p[0]*0.74+22+((i%2)?3:-3))-0]});
+var cal=$('#cal'),raw=[[30,236],[70,208],[110,168],[150,150],[190,110],[230,96],[270,64],[310,42]];
+var calLabel='Illustrative scatter of sensor reading against reference with a fitted line';
 function drawCal(mode){var h='<rect x="40" y="10" width="360" height="250" fill="#fbf8ee" stroke="rgba(14,38,36,.15)"/>';
-h+='<line x1="40" y1="260" x2="400" y2="10" stroke="#6b7f78" stroke-dasharray="5 5"/><text x="300" y="30" fill="#6b7f78" font-size="11" font-family="system-ui">ideal: measured = reference</text>';
+h+='<line x1="40" y1="260" x2="400" y2="10" stroke="#6b7f78" stroke-dasharray="5 5"/><text x="392" y="250" text-anchor="end" fill="#5b6f68" font-size="11" font-family="system-ui">ideal: measured = reference</text>';
 var pts=raw.map(function(p){return [p[0]+30,p[1]-30]});
 if(mode==='raw'){h+='<line x1="48" y1="244" x2="380" y2="26" stroke="#d9772b" stroke-width="2"/><text x="236" y="170" fill="#b3541b" font-size="11" font-family="system-ui">fit y = a&middot;x + b</text>';pts.forEach(function(p){h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#0e2624"/>'})}
 else{pts.forEach(function(p,i){var t=260-((p[0]-40)/360)*250;var q=t+((i%2)?-2:2);h+='<circle cx="'+p[0]+'" cy="'+q+'" r="5" fill="#3f9b6b"/>'});}
 h+='<text x="220" y="288" text-anchor="middle" fill="#5b6f68" font-size="12" font-family="system-ui">Reference value</text><text transform="translate(14 140) rotate(-90)" text-anchor="middle" fill="#5b6f68" font-size="12" font-family="system-ui">Sensor reading</text>';
 h+=mode==='raw'?'<text x="56" y="34" fill="#0e2624" font-size="12" font-weight="700" font-family="system-ui">Raw: offset and slope error</text>':'<text x="56" y="34" fill="#25704a" font-size="12" font-weight="700" font-family="system-ui">After correction: points hug the ideal line</text>';
-cal.innerHTML=h}
-drawCal('raw');$$('.toggle button').forEach(function(b){b.addEventListener('click',function(){$$('.toggle button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');drawCal(b.dataset.m)})});
+cal.innerHTML=h;cal.setAttribute('aria-label',mode==='raw'?calLabel:calLabel+', after correction: points close to the ideal line')}
+drawCal('raw');$$('.toggle button').forEach(function(b){b.addEventListener('click',function(){$$('.toggle button').forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');drawCal(b.dataset.m)})});
 /* toy thermostat */
-var T=24,fan=false,hist=[],sunI=$('#sun'),tsI=$('#tset'),dbI=$('#db'),W=640,H=240,N=160;
+var T=24,fan=false,lastFan=false,hist=[],sunI=$('#sun'),tsI=$('#tset'),dbI=$('#db'),trEl=$('#trace'),W=640,H=240,N=160,labVis=true;
 for(var i=0;i<N;i++)hist.push(T);
+function fit(){var w=Math.round(trEl.getBoundingClientRect().width);if(w>0){W=Math.max(260,w);H=W<500?200:240}trEl.setAttribute('viewBox','0 0 '+W+' '+H)}
 function step(){var sun=+sunI.value,ts=+tsI.value,db=+dbI.value;
  if(!fan&&T>ts+db)fan=true;else if(fan&&T<ts)fan=false;
  T+= (sun*0.0045 - 0.05*0 ) - (fan?0.075:0) - (T-18)*0.004;
  if(T<15)T=15;if(T>40)T=40;hist.push(T);hist.shift();draw(ts,db)}
 function y(v){return H-((v-16)/(36-16))*(H-30)-10}
-function draw(ts,db){var s=$('#trace'),h='';
+function draw(ts,db){var h='';
  h+='<rect x="0" y="'+y(ts+db)+'" width="'+W+'" height="'+(y(ts)-y(ts+db))+'" fill="rgba(255,179,71,.18)"/>';
  h+='<line x1="0" x2="'+W+'" y1="'+y(ts)+'" y2="'+y(ts)+'" stroke="#58e08a" stroke-dasharray="6 6"/><line x1="0" x2="'+W+'" y1="'+y(ts+db)+'" y2="'+y(ts+db)+'" stroke="#ffb347" stroke-dasharray="6 6"/>';
- h+='<text x="8" y="'+(y(ts)+14)+'" fill="#58e08a" font-size="11" font-family="system-ui">Tset: fan off below this</text><text x="8" y="'+(y(ts+db)-5)+'" fill="#ffb347" font-size="11" font-family="system-ui">Tset + &Delta;T: fan on above this</text>';
  var p=hist.map(function(v,i){return (i/(N-1)*W).toFixed(1)+','+y(v).toFixed(1)}).join(' ');
  h+='<polyline points="'+p+'" fill="none" stroke="#b9e26a" stroke-width="3" stroke-linejoin="round"/>';
- s.innerHTML=h;$('#tv').textContent=T.toFixed(1);
+ var tt='font-size="12" font-family="system-ui" stroke="#0f2a27" stroke-width="4" paint-order="stroke" stroke-linejoin="round"';
+ h+='<text x="10" y="16" fill="#ffb347" '+tt+'>&#9472;&#9472; Tset + &Delta;T: fan on above this</text><text x="10" y="33" fill="#58e08a" '+tt+'>&#9472;&#9472; Tset: fan off below this</text>';
+ trEl.innerHTML=h;$('#tv').textContent=T.toFixed(1);
  $('#lf').textContent='Fan A1 \u00b7 '+(fan?'on':'off');$('#lf').className=fan?'on':'';
+
  $('#lv').textContent='Vent A2 \u00b7 '+(fan?'open':'closed');$('#lv').className=fan?'on':'';
- $('#sv').textContent=sunI.value;$('#stv').textContent=(+tsI.value).toFixed(1)+' \u00b0C';$('#dv').textContent=(+dbI.value).toFixed(1)+' \u00b0C'}
-draw(25,1);
-var run=!reduce;if(run){setInterval(step,90)}else{$$('#lab input').forEach(function(i){i.addEventListener('input',function(){for(var k=0;k<60;k++)step()})});for(var k=0;k<80;k++)step()}
+ var tsT=(+tsI.value).toFixed(1)+' \u00b0C',dbT=(+dbI.value).toFixed(1)+' \u00b0C';
+ $('#sv').textContent=sunI.value;$('#stv').textContent=tsT;$('#dv').textContent=dbT;
+ tsI.setAttribute('aria-valuetext',tsT);dbI.setAttribute('aria-valuetext',dbT);
+ if(fan!==lastFan){lastFan=fan;$('#lstat').textContent=fan?'Fan A1 on, vent A2 open':'Fan A1 off, vent A2 closed'}}
+fit();draw(+tsI.value,+dbI.value);
+addEventListener('resize',function(){fit();draw(+tsI.value,+dbI.value)});
+if(!reduce){setInterval(function(){if(labVis&&!document.hidden)step()},90)}else{$$('#lab input').forEach(function(i){i.addEventListener('input',function(){for(var k=0;k<60;k++)step()})});for(var k=0;k<80;k++)step()}
 /* scroll */
-var prog=$('#prog'),top=$('#top'),tick=false;
-function upd(){var h=document.documentElement.scrollHeight-innerHeight,y=scrollY;prog.style.width=(h>0?y/h*100:0)+'%';top.classList.toggle('show',y>innerHeight*.8);tick=false}
+var prog=$('#prog'),toTop=$('#top'),tick=false;
+function upd(){var h=document.documentElement.scrollHeight-innerHeight,sy=scrollY;prog.style.width=(h>0?sy/h*100:0)+'%';toTop.classList.toggle('show',sy>innerHeight*.8);tick=false}
 addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd();
-top.addEventListener('click',function(){scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
-/* reveal + story + nav */
+toTop.addEventListener('click',function(){scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
+/* nav highlight */
+var nav=$('#nav'),links=$$('#nav a');
+function setOn(id){links.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','true');if(nav.scrollWidth>nav.clientWidth){nav.scrollTo({left:a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2,behavior:reduce?'auto':'smooth'})}}else{a.removeAttribute('aria-current')}})}
+links.forEach(function(a){a.addEventListener('click',function(){setOn(a.getAttribute('href').slice(1))})});
+/* reveal + story + nav observers */
 if('IntersectionObserver' in window){
- var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}})},{threshold:.12});
- $$('.rv').forEach(function(el,i){el.style.transitionDelay=(i%4)*70+'ms';ro.observe(el)});
+ var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var el=e.target;el.classList.add('in');ro.unobserve(el);setTimeout(function(){el.style.transitionDelay=''},1400)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+ $$('.rv').forEach(function(el,i){if(!reduce)el.style.transitionDelay=(i%4)*70+'ms';ro.observe(el)});
  var stage=$('#stage'),bo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){$$('.beat').forEach(function(b){b.classList.remove('on')});e.target.classList.add('on');stage.dataset.s=e.target.dataset.s}})},{rootMargin:'-40% 0px -40% 0px'});
  $$('.beat').forEach(function(b){bo.observe(b)});
- var links=$$('#nav a'),secs=['top0','why','story','lab','sense','act','trust','dash','next'].map(function(id){return document.getElementById(id)});
- var no=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-45% 0px -50% 0px'});
+ var secs=['top0','why','story','lab','sense','act','trust','dash','next'].map(function(id){return document.getElementById(id)});
+ var no=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){setOn(e.target.id)}})},{rootMargin:'-45% 0px -50% 0px'});
  secs.forEach(function(s){if(s)no.observe(s)});
+ var lo=new IntersectionObserver(function(es){labVis=es[0].isIntersecting},{rootMargin:'120px'});lo.observe($('#lab'));
 }else{$$('.rv').forEach(function(e){e.classList.add('in')});$$('.beat').forEach(function(b){b.classList.add('on')})}
 })();
 </script>
